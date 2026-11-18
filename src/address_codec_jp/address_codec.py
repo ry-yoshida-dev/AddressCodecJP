@@ -510,6 +510,13 @@ class AddressCodec:
         """
         Find the representative point of an address code.
 
+        The point is kept as published and checked against the census town boundaries
+        of its municipality: ``AddressLocation.boundary_check`` tells whether it was
+        checked and lies inside the municipality, and ``enclosing_code`` names the
+        narrowest enclosing area that contains it. With a ``cache``, the lots and the
+        town boundaries of the municipality are added first; when the boundaries cannot
+        be downloaded, the point is returned unchecked with a warning.
+
         Parameters
         ----------
         code : AddressCode | str
@@ -541,6 +548,8 @@ class AddressCodec:
         -----
         TrialDatasetWarning
             When the point is of a block, residence, or land parcel.
+        BoundaryUnavailableWarning
+            When the town boundaries have to be added to ``cache`` and cannot be.
         """
         return self._geocoder.locate(self._parse_code(code), crs)
 

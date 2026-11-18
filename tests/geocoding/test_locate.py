@@ -1,21 +1,29 @@
 import warnings
 import zipfile
+from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from geo_coordinate import GeoCoordinate, GeodeticCrs
 
 from address_codec_jp import (
+    AddressCode,
     AddressCodec,
     AddressLevel,
     AddressLocation,
     AddressNotFoundError,
+    AreaShape,
+    BoundaryCheck,
+    BoundaryUnavailableWarning,
     DatasetNotImportedError,
     PositionNotFoundError,
+    RegistryDownloadError,
     RegistryFormatError,
     RegistryImporter,
     TrialDatasetWarning,
 )
+from address_codec_jp.database.storage import CensusAreaRecord
 from address_codec_jp.datasets.address_base_registry import (
     AbrCsvFile,
     AbrDataset,
@@ -23,6 +31,8 @@ from address_codec_jp.datasets.address_base_registry import (
     LotEntry,
     LotRemoval,
 )
+from address_codec_jp.geocoding import EnclosingAreaFinder, Geocoder
+from address_codec_jp.geometry import Polygon
 from tests.fixture_paths import FIXTURE_DIRECTORY
 
 POSITION_FIXTURES: list[Path] = sorted((FIXTURE_DIRECTORY / "positions").glob("*.csv"))
@@ -215,6 +225,143 @@ def test_fallback_location_is_not_exact(located_codec: AddressCodec) -> None:
     location = located_codec.locate("千代田区丸の内1-2-9")
     assert str(location.code) == "131016-0011001-2-9"
     assert not location.is_exact
+
+
+def box(west: float, south: float, east: float, north: float) -> AreaShape:
+    """Rectangle in longitude and latitude degrees."""
+    return AreaShape(
+        (Polygon(((west, south), (east, south), (east, north), (west, north), (west, south))),)
+    )
+
+
+def save_miyoshi_areas(
+    importer: RegistryImporter, areas: list[tuple[AreaShape, frozenset[AddressCode]]]
+) -> None:
+    """Store census areas of 三芳町 under consecutive census codes."""
+    _ = importer.database.areas.save_census_areas(
+        CensusAreaRecord(
+            key_code=f"11324{index:04d}",
+            lg_code="113247",
+            name=f"area {index}",
+            shape=shape,
+            is_land=True,
+            towns=towns,
+        )
+        for index, (shape, towns) in enumerate(areas)
+    )
+
+
+CHIKUMAZAWA: frozenset[AddressCode] = frozenset({AddressCode.parse("113247-0001000")})
+AROUND_TOWN_POINT: AreaShape = box(139.5305, 35.8345, 139.5315, 35.8355)
+AROUND_PARCEL_POINT: AreaShape = box(139.5318, 35.8358, 139.5325, 35.8365)
+
+
+def test_location_tells_the_town_containing_its_point(
+    importer: RegistryImporter, located_codec: AddressCodec
+) -> None:
+    save_miyoshi_areas(importer, [(box(139.53, 35.83, 139.54, 35.84), CHIKUMAZAWA)])
+    location = located_codec.locate("三芳町竹間沢123-4")
+    assert location.is_exact
+    assert location.boundary_check is BoundaryCheck.ENCLOSED
+    assert location.enclosing_code == AddressCode.parse("113247-0001000")
+
+
+def test_point_outside_its_town_is_kept_with_its_municipality(
+    importer: RegistryImporter, located_codec: AddressCodec
+) -> None:
+    save_miyoshi_areas(
+        importer,
+        [(AROUND_TOWN_POINT, CHIKUMAZAWA), (AROUND_PARCEL_POINT, frozenset())],
+    )
+    location = located_codec.locate("三芳町竹間沢123-4")
+    assert location.is_exact
+    assert location.boundary_check is BoundaryCheck.ENCLOSED
+    assert location.enclosing_code == AddressCode.parse("113247")
+
+
+def test_point_outside_its_municipality_is_told_apart_from_unchecked(
+    importer: RegistryImporter, located_codec: AddressCodec
+) -> None:
+    save_miyoshi_areas(importer, [(AROUND_TOWN_POINT, CHIKUMAZAWA)])
+    location = located_codec.locate("三芳町竹間沢123-4")
+    assert location.is_exact
+    assert location.boundary_check is BoundaryCheck.OUTSIDE
+    assert location.enclosing_code is None
+
+
+def test_point_in_a_neighboring_ward_is_not_enclosed_by_the_city(
+    importer: RegistryImporter,
+) -> None:
+    neighbor = CensusAreaRecord(
+        key_code="141020001",
+        lg_code="141020",
+        name="neighbor",
+        shape=box(139.0, 35.0, 140.0, 36.0),
+        is_land=True,
+        towns=frozenset(),
+    )
+    own = replace(
+        neighbor, key_code="141010001", lg_code="141011", shape=box(138.0, 35.0, 138.5, 36.0)
+    )
+    _ = importer.database.areas.save_census_areas([neighbor, own])
+    finder = EnclosingAreaFinder(importer.database.areas)
+    code = AddressCode.parse("141011")
+    checked = finder.check(
+        AddressLocation(
+            code=code,
+            located_code=code,
+            coordinate=GeoCoordinate.from_degrees(35.5, 139.5),
+            crs=GeodeticCrs.JGD2011,
+        )
+    )
+    assert checked.boundary_check is BoundaryCheck.OUTSIDE
+    assert checked.enclosing_code is None
+
+
+def test_enclosing_code_is_given_only_for_an_enclosed_point() -> None:
+    code = AddressCode.parse("113247")
+    with pytest.raises(ValueError, match="exactly when the point is enclosed"):
+        _ = AddressLocation(
+            code=code,
+            located_code=code,
+            coordinate=GeoCoordinate.from_degrees(35.8, 139.5),
+            crs=GeodeticCrs.JGD2011,
+            enclosing_code=code,
+        )
+
+
+class FailingBoundarySupplier:
+    """Supplier whose town boundaries cannot be downloaded."""
+
+    def ensure_lots(self, lg_codes: Iterable[str]) -> None:
+        """Add nothing; the lots are already imported."""
+        del lg_codes
+
+    def ensure_areas(self, lg_codes: Iterable[str], *, is_parcel_included: bool) -> None:
+        """Fail as an unreachable server does."""
+        del lg_codes, is_parcel_included
+        raise RegistryDownloadError("unreachable")
+
+
+@pytest.mark.usefixtures("located_codec")
+def test_point_is_returned_unchecked_when_boundaries_cannot_be_added(
+    importer: RegistryImporter,
+) -> None:
+    database = importer.database
+    geocoder = Geocoder(
+        database.towns, database.positions, database.areas, FailingBoundarySupplier()
+    )
+    with pytest.warns(BoundaryUnavailableWarning, match="113247.*unreachable"):
+        location = geocoder.locate(AddressCode.parse("113247-0001000-p123-4"), GeodeticCrs.JGD2011)
+    assert location.is_exact
+    assert location.boundary_check is BoundaryCheck.UNCHECKED
+
+
+def test_point_is_not_checked_without_boundaries(located_codec: AddressCodec) -> None:
+    location = located_codec.locate("三芳町竹間沢123-4")
+    assert location.is_exact
+    assert location.boundary_check is BoundaryCheck.UNCHECKED
+    assert location.enclosing_code is None
 
 
 @pytest.mark.parametrize("address", ["千代田区丸の内1-2-3", "三芳町竹間沢123-4"])

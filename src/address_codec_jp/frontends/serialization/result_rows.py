@@ -67,7 +67,8 @@ class ResultRows:
         Returns
         -------
         list[list[str]]
-            Code, located code, level, latitude, longitude, and datum.
+            Code, located code, level, latitude, longitude, datum, boundary check, and
+            the enclosing area containing the point, empty unless it is enclosed.
         """
         return [
             [
@@ -77,6 +78,8 @@ class ResultRows:
                 f"{location.latitude_degrees:.9f}",
                 f"{location.longitude_degrees:.9f}",
                 str(location.crs),
+                location.boundary_check.name,
+                "" if location.enclosing_code is None else str(location.enclosing_code),
             ]
         ]
 

@@ -11,6 +11,7 @@ from address_codec_jp.frontends.query.options import QueryOptions
 from address_codec_jp.frontends.query.record import QueryRecord
 from address_codec_jp.frontends.query.text_interpreter import TextInterpreter
 from address_codec_jp.frontends.serialization import CoordinateText, ResultRows, ResultSerializer
+from address_codec_jp.results import BoundaryCheck
 
 
 class QueryRunner:
@@ -171,6 +172,7 @@ class QueryRunner:
             self._serializer.location(location),
             lambda: self._rows.location(location),
             lot_code=location.located_code,
+            is_census_boundary_checked=location.boundary_check is not BoundaryCheck.UNCHECKED,
         )
 
     def _find_nearest(self, coordinate: GeoCoordinate, options: QueryOptions) -> QueryRecord:

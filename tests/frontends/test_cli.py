@@ -131,6 +131,8 @@ def test_import_and_locate(database: Path, capsys: pytest.CaptureFixture[str]) -
             "35.682000000",
             "139.765000000",
             "EPSG:6668",
+            "UNCHECKED",
+            "",
         ]
     )
 

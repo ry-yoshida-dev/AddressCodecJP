@@ -174,7 +174,8 @@ class AddressRoutes:
         -------
         JSONResponse
             ``code``, ``located_code``, ``level``, ``is_exact``, ``latitude``,
-            ``longitude``, and ``crs``.
+            ``longitude``, ``crs``, ``boundary_check``, and ``enclosing_code``
+            (``null`` unless the point is enclosed).
         """
         options = QueryOptions(
             crs=self._parse_crs(crs), is_partial_match_allowed=is_partial_match_allowed

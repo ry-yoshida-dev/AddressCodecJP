@@ -191,6 +191,7 @@ def test_decode_takes_format_options(client: TestClient) -> None:
 def test_locate_tells_whether_the_point_is_exact(client: TestClient) -> None:
     exact = body_of(client.get("/v1/locations", params={"address": "千代田区丸の内1-2-3"}))
     assert (exact["level"], exact["is_exact"]) == ("RESIDENCE", True)
+    assert (exact["boundary_check"], exact["enclosing_code"]) == ("ENCLOSED", "131016-0011001")
     by_code = client.get("/v1/codes/131016-0011001-2-3/location", params={"crs": "wgs84"})
     assert body_of(by_code)["crs"] == "EPSG:4326"
 
@@ -484,7 +485,7 @@ def test_parcel_points_credit_the_registry_maps(cache_directory: Path) -> None:
         parcel = body_of(client.get("/v1/locations", params={"address": "三芳町竹間沢123-4"}))
         residence = body_of(client.get("/v1/locations", params={"address": "千代田区丸の内1-2-3"}))
     assert parcel["attribution"] == [REGISTRY_CREDIT, PARCEL_MASTER_CREDIT]
-    assert residence["attribution"] == [REGISTRY_CREDIT]
+    assert residence["attribution"] == [REGISTRY_CREDIT, CENSUS_CREDIT]
 
 
 def test_parcel_shapes_credit_the_maps_and_their_date(tmp_path: Path) -> None:
@@ -506,7 +507,11 @@ def test_batch_credits_every_dataset_once(cache_directory: Path) -> None:
                 "inputs": ["三芳町竹間沢123-4", "千代田区丸の内1-2-3", "三芳町竹間沢123-4"],
             },
         )
-    assert body_of(response)["attribution"] == [REGISTRY_CREDIT, PARCEL_MASTER_CREDIT]
+    assert body_of(response)["attribution"] == [
+        REGISTRY_CREDIT,
+        PARCEL_MASTER_CREDIT,
+        CENSUS_CREDIT,
+    ]
 
 
 HUGE_LOT_CODE: str = "131016-0011001-" + "9" * 30

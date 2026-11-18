@@ -185,6 +185,8 @@ class QueryHandler:
         attributions = set(self._REGISTRY)
         if record.lot_code is not None:
             attributions.update(self._parcel_master_of(record.lot_code))
+        if record.is_census_boundary_checked:
+            attributions.add(DataAttribution(DataSource.CENSUS_BOUNDARY))
         for area in record.areas:
             if AreaSource.CENSUS_BOUNDARY in area.sources:
                 attributions.add(DataAttribution(DataSource.CENSUS_BOUNDARY))

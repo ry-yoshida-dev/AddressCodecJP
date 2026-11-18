@@ -23,9 +23,12 @@ class QueryRecord:
         ``nearest``, or ``None`` when no lot was read.
     areas : tuple[AddressArea, ...]
         Shapes the answer was drawn from.
+    is_census_boundary_checked : bool
+        Whether a point was checked against the census town boundaries.
     """
 
     fields: dict[str, JsonValue]
     build_rows: Callable[[], list[list[str]]] = field(compare=False, repr=False)
     lot_code: AddressCode | None = None
     areas: tuple[AddressArea, ...] = ()
+    is_census_boundary_checked: bool = False

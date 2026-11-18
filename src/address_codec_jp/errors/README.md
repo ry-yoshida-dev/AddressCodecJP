@@ -16,6 +16,7 @@ every warning derives from `AddressCodecWarning`.
 | [ambiguous_address_error.py](ambiguous_address_error.py) | `AmbiguousAddressError` (`LookupError`): several areas or lots fit; carries the candidate codes |
 | [area_not_found_error.py](area_not_found_error.py) | `AreaNotFoundError` (`LookupError`): no area shape fits |
 | [boundary_format_error.py](boundary_format_error.py) | `BoundaryFormatError` (`ValueError`): census boundary or registry map file is malformed |
+| [boundary_unavailable_warning.py](boundary_unavailable_warning.py) | `BoundaryUnavailableWarning` (`AddressCodecWarning`): census town boundaries could not be added, so a point is returned unchecked |
 | [database_replaced_error.py](database_replaced_error.py) | `DatabaseReplacedError` (`DatasetNotImportedError`): the database of a codec was replaced or removed; open the codec again |
 | [dataset_not_imported_error.py](dataset_not_imported_error.py) | `DatasetNotImportedError` (`RuntimeError`): a required dataset has not been imported |
 | [position_not_found_error.py](position_not_found_error.py) | `PositionNotFoundError` (`LookupError`): no representative point fits |

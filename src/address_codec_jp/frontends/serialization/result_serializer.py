@@ -133,7 +133,8 @@ class ResultSerializer:
         -------
         dict[str, JsonValue]
             ``code``, ``located_code``, ``level``, ``is_exact``, ``latitude``,
-            ``longitude``, and ``crs``.
+            ``longitude``, ``crs``, ``boundary_check`` (``UNCHECKED``, ``ENCLOSED``, or
+            ``OUTSIDE``), and ``enclosing_code`` (``null`` unless ``ENCLOSED``).
         """
         return {
             "code": str(location.code),
@@ -143,6 +144,10 @@ class ResultSerializer:
             "latitude": location.latitude_degrees,
             "longitude": location.longitude_degrees,
             "crs": str(location.crs),
+            "boundary_check": location.boundary_check.name,
+            "enclosing_code": (
+                None if location.enclosing_code is None else str(location.enclosing_code)
+            ),
         }
 
     def nearest(self, nearest: NearestAddress, address: str) -> dict[str, JsonValue]:

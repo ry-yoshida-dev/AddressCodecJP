@@ -103,6 +103,25 @@ class AreaRepository:
         ).fetchall()
         return rows[0][0] == 1
 
+    def has_census_areas(self, lg_code: str) -> bool:
+        """
+        Tell whether the census areas of a municipality are stored.
+
+        Parameters
+        ----------
+        lg_code : str
+            Six-digit local government code of a municipality or a ward.
+
+        Returns
+        -------
+        bool
+            ``True`` when at least one census area of ``lg_code`` is stored.
+        """
+        rows: list[tuple[object, ...]] = self._connection.execute(
+            "SELECT EXISTS (SELECT 1 FROM census_areas WHERE lg_code = ?)", (lg_code,)
+        ).fetchall()
+        return rows[0][0] == 1
+
     def save_census_areas(self, records: Iterable[CensusAreaRecord]) -> int:
         """
         Store census areas within the caller's transaction, replacing those of the same code.
@@ -346,6 +365,66 @@ class AreaRepository:
             if (parcel_shape := self._to_shape(shape)).contains(longitude_degrees, latitude_degrees)
         ]
         return sorted(town_records + parcel_records, key=lambda record: str(record.code))
+
+    def list_census_areas_containing(
+        self, lg_code: str, longitude_degrees: float, latitude_degrees: float
+    ) -> list[CensusAreaRecord]:
+        """
+        List the census areas of a municipality whose shapes contain a position.
+
+        Parameters
+        ----------
+        lg_code : str
+            Six-digit local government code of a municipality or a ward.
+        longitude_degrees : float
+            Longitude on JGD2011.
+        latitude_degrees : float
+            Latitude on JGD2011.
+
+        Returns
+        -------
+        list[CensusAreaRecord]
+            Containing areas with their matched towns, matched to a town or not, ordered
+            by census code.
+        """
+        area_rows: list[tuple[object, ...]] = self._connection.execute(
+            "SELECT census_areas.id, key_code, name, is_land, shape "
+            + "FROM census_area_bounds "
+            + "JOIN census_areas ON census_areas.id = census_area_bounds.id "
+            + "WHERE west_degrees <= ? AND east_degrees >= ? "
+            + "AND south_degrees <= ? AND north_degrees >= ? AND lg_code = ? "
+            + "ORDER BY key_code",
+            (longitude_degrees, longitude_degrees, latitude_degrees, latitude_degrees, lg_code),
+        ).fetchall()
+        containing: list[tuple[object, object, object, object, AreaShape]] = []
+        for area_id, key_code, name, is_land, shape in area_rows:
+            area_shape = self._to_shape(shape)
+            if area_shape.contains(longitude_degrees, latitude_degrees):
+                containing.append((area_id, key_code, name, is_land, area_shape))
+        if not containing:
+            return []
+        area_ids = [area_id for area_id, *_ in containing]
+        town_rows: list[tuple[object, ...]] = self._connection.execute(
+            "SELECT census_area_id, lg_code, machiaza_id FROM census_area_towns "
+            + f"WHERE census_area_id IN ({', '.join('?' * len(area_ids))})",
+            area_ids,
+        ).fetchall()
+        towns_by_area: dict[object, set[AddressCode]] = {area_id: set() for area_id in area_ids}
+        for area_id, town_lg_code, machiaza_id in town_rows:
+            towns_by_area[area_id].add(
+                AddressCode(lg_code=str(town_lg_code), machiaza_id=str(machiaza_id))
+            )
+        return [
+            CensusAreaRecord(
+                key_code=str(key_code),
+                lg_code=lg_code,
+                name=str(name),
+                shape=area_shape,
+                is_land=is_land == 1,
+                towns=frozenset(towns_by_area[area_id]),
+            )
+            for area_id, key_code, name, is_land, area_shape in containing
+        ]
 
     def add_import(self, area_import: AreaImport) -> None:
         """

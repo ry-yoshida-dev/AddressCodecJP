@@ -11,12 +11,16 @@ from address_codec_jp.database.storage import AreaRepository, PositionRepository
 from address_codec_jp.errors import (
     AddressCodecWarning,
     AddressNotFoundError,
+    BoundaryFormatError,
+    BoundaryUnavailableWarning,
     DatasetNotImportedError,
+    RegistryDownloadError,
     TrialDatasetWarning,
 )
 from address_codec_jp.geocoding.address_locator import AddressLocator
 from address_codec_jp.geocoding.area_finder import AreaFinder
 from address_codec_jp.geocoding.dataset_supplier import DatasetSupplier
+from address_codec_jp.geocoding.enclosing_area_finder import EnclosingAreaFinder
 from address_codec_jp.geocoding.nearest_address_finder import NearestAddressFinder
 from address_codec_jp.results import AddressArea, AddressLocation, AddressMatch, NearestAddress
 
@@ -67,6 +71,7 @@ class Geocoder:
         self._locator: AddressLocator = AddressLocator(positions)
         self._nearest_finder: NearestAddressFinder = NearestAddressFinder(positions)
         self._area_finder: AreaFinder = AreaFinder(areas)
+        self._enclosing_finder: EnclosingAreaFinder = EnclosingAreaFinder(areas)
 
     def verify_lot(self, code: AddressCode) -> None:
         """
@@ -200,7 +205,11 @@ class Geocoder:
 
     def locate(self, code: AddressCode, crs: GeodeticCrs) -> AddressLocation:
         """
-        Find the representative point of a code, adding the lots of its municipality first.
+        Find the representative point of a code, adding its lots and town boundaries first.
+
+        The point is kept as published and checked against the census boundaries of its
+        municipality to find the narrowest enclosing area that contains it. When the
+        boundaries cannot be added, the point is returned unchecked with a warning.
 
         Parameters
         ----------
@@ -218,10 +227,13 @@ class Geocoder:
         -----
         TrialDatasetWarning
             When the point is of a block, residence, or land parcel.
+        BoundaryUnavailableWarning
+            When the supplier cannot add the town boundaries.
         """
         owner = self._to_lot_owner(code)
         self._ensure_lots(owner)
-        location = self._locator.locate(owner, crs)
+        self._try_ensure_boundaries(owner)
+        location = self._enclosing_finder.check(self._locator.locate(owner, crs))
         if location.located_code.is_lot:
             self._warn_trial_dataset()
         if owner == code:
@@ -430,6 +442,20 @@ class Geocoder:
         if oaza_town is None or not oaza_town.is_registered:
             return None
         return oaza
+
+    def _try_ensure_boundaries(self, code: AddressCode) -> None:
+        if self._supplier is None or AddressCode.is_prefecture_code(code.lg_code):
+            return
+        try:
+            self._supplier.ensure_areas([code.lg_code], is_parcel_included=False)
+        except (RegistryDownloadError, BoundaryFormatError) as error:
+            # The boundaries only annotate the point, which is returned unchecked.
+            self._warn(
+                BoundaryUnavailableWarning(
+                    f"The town boundaries of {code.lg_code} could not be added, so the "
+                    + f"point is returned unchecked: {error}"
+                )
+            )
 
     def _ensure_lots(self, code: AddressCode) -> None:
         if self._supplier is not None and code.is_lot:
