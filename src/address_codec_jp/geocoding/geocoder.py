@@ -1,3 +1,5 @@
+import os
+import warnings
 from collections.abc import Sequence
 from dataclasses import replace
 from typing import ClassVar
@@ -6,7 +8,12 @@ from geo_coordinate import GeoCoordinate, GeodeticCrs
 
 from address_codec_jp.address import AddressCode, DesignatedCity, LotSystem
 from address_codec_jp.database.storage import AreaRepository, PositionRepository, TownRepository
-from address_codec_jp.errors import AddressNotFoundError, DatasetNotImportedError
+from address_codec_jp.errors import (
+    AddressCodecWarning,
+    AddressNotFoundError,
+    DatasetNotImportedError,
+    TrialDatasetWarning,
+)
 from address_codec_jp.geocoding.address_locator import AddressLocator
 from address_codec_jp.geocoding.area_finder import AreaFinder
 from address_codec_jp.geocoding.dataset_supplier import DatasetSupplier
@@ -43,6 +50,7 @@ class Geocoder:
 
     NEARBY_LOT_MARGIN_METERS: ClassVar[float] = 5000.0
     NEARBY_AREA_RADII_METERS: ClassVar[tuple[float, ...]] = (1000.0, 5000.0)
+    _PACKAGE_DIRECTORY: ClassVar[str] = os.path.dirname(os.path.dirname(__file__)) + os.sep
 
     def __init__(
         self,
@@ -102,6 +110,11 @@ class Geocoder:
             If no lot of the town is imported.
         DatasetNotImportedError
             If no block, residence, or parcel master has been imported.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When lot numbers are looked up in the block, residence, or parcel masters.
         """
         code = self._to_lot_owner(code)
         if code.machiaza_id is None or not code.is_lot:
@@ -115,6 +128,7 @@ class Geocoder:
             raise AddressNotFoundError(
                 f"No block, residence, or parcel of {code} has been imported."
             )
+        self._warn_trial_dataset()
         return self._positions.contains_lot(code.lg_code, code.machiaza_id, code.lot)
 
     def select_registered_lot(self, readings: Sequence[AddressMatch]) -> AddressMatch:
@@ -199,10 +213,17 @@ class Geocoder:
         -------
         AddressLocation
             Point of the code, or of its nearest enclosing area that has one.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the point is of a block, residence, or land parcel.
         """
         owner = self._to_lot_owner(code)
         self._ensure_lots(owner)
         location = self._locator.locate(owner, crs)
+        if location.located_code.is_lot:
+            self._warn_trial_dataset()
         if owner == code:
             return location
         located_code = code if location.located_code == owner else location.located_code
@@ -227,12 +248,20 @@ class Geocoder:
         -------
         NearestAddress
             Code, point, and distance of the nearest address.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the nearest address is a block, residence, or land parcel.
         """
         if self._supplier is not None and max_distance_meters > 0:
             self._supplier.ensure_lots(
                 self.list_nearby_municipalities(coordinate, crs, max_distance_meters)
             )
-        return self._nearest_finder.find(coordinate, crs, max_distance_meters)
+        nearest = self._nearest_finder.find(coordinate, crs, max_distance_meters)
+        if nearest.code.is_lot:
+            self._warn_trial_dataset()
+        return nearest
 
     def list_nearby_municipalities(
         self, coordinate: GeoCoordinate, crs: GeodeticCrs, max_distance_meters: float
@@ -299,6 +328,11 @@ class Geocoder:
         -------
         AddressArea
             Shape of the code, or of its nearest enclosing area that has one.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the shape is of a land parcel.
         """
         requested = code
         code = self._to_lot_owner(code)
@@ -312,6 +346,8 @@ class Geocoder:
                 lg_codes, is_parcel_included=self._area_finder.has_parcel_shape(code)
             )
         area = self._area_finder.find(code)
+        if area.located_code.is_lot:
+            self._warn_trial_dataset()
         if code == requested:
             return area
         located_code = requested if area.located_code == code else area.located_code
@@ -341,12 +377,35 @@ class Geocoder:
         -------
         list[AddressArea]
             Towns first, then land parcels; empty when no shape contains the coordinate.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When a land parcel is listed.
         """
         if self._supplier is not None:
             self._ensure_areas_at(
                 self._supplier, coordinate, crs, is_parcel_included=is_parcel_included
             )
-        return self._area_finder.list_at(coordinate, crs, is_parcel_included=is_parcel_included)
+        areas = self._area_finder.list_at(coordinate, crs, is_parcel_included=is_parcel_included)
+        if any(area.code.is_lot for area in areas):
+            self._warn_trial_dataset()
+        return areas
+
+    @classmethod
+    def _warn_trial_dataset(cls) -> None:
+        cls._warn(
+            TrialDatasetWarning(
+                "Blocks, residences, and land parcels are published by the Address Base "
+                + "Registry only as a trial; answers below the town may be inaccurate."
+            )
+        )
+
+    @classmethod
+    def _warn(cls, warning: AddressCodecWarning) -> None:
+        # Attribute the warning to the first caller outside the package, however deep
+        # inside it the warning is issued.
+        warnings.warn(warning, skip_file_prefixes=(cls._PACKAGE_DIRECTORY,))
 
     def _to_lot_owner(self, code: AddressCode) -> AddressCode:
         if code.machiaza_id is None or not code.is_lot:

@@ -8,7 +8,9 @@ of the Digital Agency's [Address Base Registry](https://www.digital.go.jp/polici
 (ABR). Addresses and codes are also mapped to the ABR representative points (代表点) down
 to residences and land parcels, and to area shapes from the census boundaries and the
 registry office maps. A coordinate is mapped back to the nearest address and to the
-towns and parcels that contain it. The data is downloaded on demand into a local
+towns and parcels that contain it. The registry develops data down to the town only;
+blocks, residences, and land parcels are trial data that can be misplaced, so answers
+that rely on them issue a `TrialDatasetWarning`. The data is downloaded on demand into a local
 [cache](docs/cache.md); see [data sources](docs/data-sources.md) for its terms.
 
 ## Installation

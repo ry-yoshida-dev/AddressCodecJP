@@ -1,6 +1,7 @@
 import io
 import json
 import sqlite3
+import warnings
 from pathlib import Path
 from typing import cast
 
@@ -132,6 +133,41 @@ def test_import_and_locate(database: Path, capsys: pytest.CaptureFixture[str]) -
             "EPSG:6668",
         ]
     )
+
+
+def test_locate_below_the_town_warns_once_on_standard_error(
+    database: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cli = CommandLineInterface()
+    assert cli.run(["--database", str(database), "import", *POSITION_SOURCES]) == 0
+    _ = capsys.readouterr()
+    arguments = [
+        "--database",
+        str(database),
+        "locate",
+        "千代田区丸の内1-2-3",
+        "千代田区丸の内1-2-9",
+    ]
+    assert cli.run(arguments) == 0
+    warning_lines = [
+        line for line in capsys.readouterr().err.splitlines() if line.startswith("WARNING:")
+    ]
+    assert len(warning_lines) == 1
+    assert "only as a trial" in warning_lines[0]
+
+
+def test_other_warnings_are_issued_as_usual(
+    database: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def run_warning(cli: CommandLineInterface, namespace: CommandArguments) -> int:
+        del cli, namespace
+        warnings.warn("from a dependency", UserWarning, stacklevel=1)
+        return 0
+
+    monkeypatch.setattr(CommandLineInterface, "_run_reporting_errors", run_warning)
+    with pytest.warns(UserWarning, match="from a dependency"):
+        assert CommandLineInterface().run(["--database", str(database), "info"]) == 0
+    assert "WARNING:" not in capsys.readouterr().err
 
 
 def test_locate_without_positions_is_reported(

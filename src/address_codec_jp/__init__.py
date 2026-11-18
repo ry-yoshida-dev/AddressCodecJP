@@ -24,6 +24,7 @@ from address_codec_jp.datasets.download import (
 )
 from address_codec_jp.errors import (
     AddressCodecError,
+    AddressCodecWarning,
     AddressNotFoundError,
     AmbiguousAddressError,
     AreaNotFoundError,
@@ -34,6 +35,7 @@ from address_codec_jp.errors import (
     ReadingNotFoundError,
     RegistryDownloadError,
     RegistryFormatError,
+    TrialDatasetWarning,
     UnsupportedDatabaseError,
 )
 from address_codec_jp.geometry import AreaShape, RepresentativePoint
@@ -61,6 +63,7 @@ __all__ = [
     "AddressCode",
     "AddressCodec",
     "AddressCodecError",
+    "AddressCodecWarning",
     "AddressDatabase",
     "AddressFormat",
     "AddressLevel",
@@ -102,5 +105,6 @@ __all__ = [
     "RegistryImporter",
     "RepresentativePoint",
     "Town",
+    "TrialDatasetWarning",
     "UnsupportedDatabaseError",
 ]

@@ -71,6 +71,7 @@ typeCheckingMode = "recommended"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore::address_codec_jp.errors.TrialDatasetWarning"]
 
 [tool.uv]
 exclude-newer = "7 days"

@@ -206,6 +206,11 @@ class AddressCodec:
         RegistryDownloadError
             If the lots of the area have to be added to ``cache`` and a registry file
             cannot be downloaded.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When lot numbers are verified against the block, residence, or parcel masters.
         """
         area = self._parse_area(within)
         address_match = self._reader.match(
@@ -292,6 +297,11 @@ class AddressCodec:
         RegistryDownloadError
             If the lots of the area have to be added to ``cache`` and a registry file
             cannot be downloaded.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When lot numbers are looked up in the block, residence, or parcel masters.
         """
         self._geocoder.verify_lot(code)
 
@@ -526,6 +536,11 @@ class AddressCodec:
         RegistryDownloadError
             If the lots of the area have to be added to ``cache`` and a registry file
             cannot be downloaded.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the point is of a block, residence, or land parcel.
         """
         return self._geocoder.locate(self._parse_code(code), crs)
 
@@ -570,6 +585,11 @@ class AddressCodec:
         RegistryDownloadError
             If the lots of the area have to be added to ``cache`` and a registry file
             cannot be downloaded.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the nearest address is a block, residence, or land parcel.
         """
         return self._geocoder.find_nearest(coordinate, crs, max_distance_meters)
 
@@ -679,6 +699,11 @@ class AddressCodec:
         RegistryDownloadError
             If the shapes of the municipality have to be added to ``cache`` and a file
             cannot be downloaded.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When the shape is of a land parcel.
         """
         return self._geocoder.find_area(self._parse_code(code))
 
@@ -719,5 +744,10 @@ class AddressCodec:
             If shapes have to be added to ``cache`` and a file cannot be downloaded.
         RuntimeError
             If ``crs`` cannot be transformed.
+
+        Warns
+        -----
+        TrialDatasetWarning
+            When a land parcel is listed.
         """
         return self._geocoder.find_areas_at(coordinate, crs, is_parcel_included=is_parcel_included)

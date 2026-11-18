@@ -1,3 +1,4 @@
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from address_codec_jp import (
     PositionNotFoundError,
     RegistryFormatError,
     RegistryImporter,
+    TrialDatasetWarning,
 )
 from address_codec_jp.datasets.address_base_registry import (
     AbrCsvFile,
@@ -213,3 +215,21 @@ def test_fallback_location_is_not_exact(located_codec: AddressCodec) -> None:
     location = located_codec.locate("千代田区丸の内1-2-9")
     assert str(location.code) == "131016-0011001-2-9"
     assert not location.is_exact
+
+
+@pytest.mark.parametrize("address", ["千代田区丸の内1-2-3", "三芳町竹間沢123-4"])
+def test_points_below_the_town_warn_of_trial_data(
+    located_codec: AddressCodec, address: str
+) -> None:
+    with pytest.warns(TrialDatasetWarning, match="only as a trial") as caught:
+        _ = located_codec.locate(address)
+    assert [Path(warning.filename).name for warning in caught] == [Path(__file__).name]
+
+
+@pytest.mark.parametrize("address", ["千代田区丸の内1-7", "台東区浅草橋1丁目", "東京都"])
+def test_points_of_towns_and_wider_areas_do_not_warn(
+    located_codec: AddressCodec, address: str
+) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", TrialDatasetWarning)
+        _ = located_codec.locate(address)

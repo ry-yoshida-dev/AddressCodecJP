@@ -1,6 +1,7 @@
 import argparse
 import sqlite3
 import sys
+import warnings
 from collections.abc import Generator, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -10,7 +11,7 @@ from progress_bar import ProgressBarGroup
 
 from address_codec_jp.address_codec import AddressCodec
 from address_codec_jp.database.cache import DatabaseCache
-from address_codec_jp.errors import AddressCodecError
+from address_codec_jp.errors import AddressCodecError, AddressCodecWarning
 from address_codec_jp.frontends.cli.command_arguments import CommandArguments
 from address_codec_jp.frontends.cli.database_maintainer import DatabaseMaintainer
 from address_codec_jp.frontends.cli.exit_status import ExitStatus
@@ -34,7 +35,9 @@ class CommandLineInterface:
     input that fails, including a blank line, a malformed or unregistered input, data
     not imported, or a database error, is written as an error record in place of its
     result and the next input is processed, so that the output stays aligned with the
-    inputs. See ``ExitStatus`` for the exit statuses.
+    inputs. Library warnings, such as ``TrialDatasetWarning``, are written once each to
+    standard error after the command; other warnings are shown as usual. See
+    ``ExitStatus`` for the exit statuses.
     """
 
     _INPUT_ERRORS: ClassVar[tuple[type[Exception], ...]] = (
@@ -64,6 +67,26 @@ class CommandLineInterface:
             ``ExitStatus`` of the process.
         """
         namespace = self._parser.parse_args(arguments, namespace=CommandArguments())
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", AddressCodecWarning)
+            status = self._run_reporting_errors(namespace)
+        library_messages: list[str] = []
+        for warning in caught:
+            if issubclass(warning.category, AddressCodecWarning):
+                library_messages.append(str(warning.message))
+            else:
+                warnings.warn_explicit(
+                    warning.message,
+                    warning.category,
+                    warning.filename,
+                    warning.lineno,
+                    source=warning.source,
+                )
+        for message in dict.fromkeys(library_messages):
+            print(f"WARNING: {message}", file=sys.stderr)
+        return status
+
+    def _run_reporting_errors(self, namespace: CommandArguments) -> int:
         try:
             with ProgressBarGroup() as progress:
                 return int(self._execute(namespace, progress))
