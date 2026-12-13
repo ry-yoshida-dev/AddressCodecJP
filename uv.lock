@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-11-07T00:49:09.266182Z"
+exclude-newer = "2026-12-06T02:46:23.383825Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -42,10 +42,10 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
     { name = "filelock", specifier = ">=4.2.4" },
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
-    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
+    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git" },
     { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.30" },
 ]
 provides-extras = ["api"]
@@ -223,7 +223,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main#828ebd7256e9fa81e6bbda2ec9040084faec98bf" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git#e0e0776c6c95d7200548c8bfbc0db3591ffa3ab9" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -681,7 +681,7 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
+source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
 
 [[package]]
 name = "pydantic"
