@@ -57,12 +57,12 @@ def degrees(location: AddressLocation) -> tuple[float, float]:
         ("千代田区丸の内1-7", "131016-0011001", AddressLevel.TOWN, (35.68156, 139.767201)),
         ("千代田区丸の内1-5", "131016-0011001", AddressLevel.TOWN, (35.68156, 139.767201)),
         ("千代田区丸の内1-2-4", "131016-0011001-2", AddressLevel.BLOCK, (35.682, 139.765)),
-        ("千代田区丸の内3丁目", "131016", AddressLevel.MUNICIPALITY, (35.694003, 139.753634)),
+        ("千代田区丸の内3丁目", "131016-0011000", AddressLevel.TOWN, (35.68028, 139.7656005)),
         ("三芳町竹間沢123-4", "113247-0001000-p123-4", AddressLevel.RESIDENCE, (35.8362, 139.5321)),
         ("三芳町竹間沢123-5", "113247-0001000", AddressLevel.TOWN, (35.835, 139.531)),
         ("三芳町竹間沢124-1", "113247-0001000", AddressLevel.TOWN, (35.835, 139.531)),
         ("三芳町竹間沢字東12", "113247-0001000", AddressLevel.TOWN, (35.835, 139.531)),
-        ("台東区浅草橋", "131067", AddressLevel.MUNICIPALITY, (35.712607, 139.779984)),
+        ("台東区浅草橋", "131067-0004000", AddressLevel.TOWN, (35.697, 139.785)),
         ("台東区浅草橋1丁目", "131067-0004001", AddressLevel.TOWN, (35.697, 139.785)),
         ("東京都", "130001", AddressLevel.PREFECTURE, (35.689568, 139.691717)),
         ("港区六本木6丁目", "130001", AddressLevel.PREFECTURE, (35.689568, 139.691717)),
@@ -80,6 +80,21 @@ def test_locate_falls_back_to_the_nearest_area_with_a_point(
     assert location.level is level
     assert location.crs is GeodeticCrs.JGD2011
     assert degrees(location) == pytest.approx(expected_degrees, abs=1e-6)
+
+
+def test_oaza_without_a_point_is_located_at_the_mean_of_its_chome(
+    importer: RegistryImporter, located_codec: AddressCodec, tmp_path: Path
+) -> None:
+    path = tmp_path / "second_chome.csv"
+    _ = path.write_text(
+        "lg_code,machiaza_id,rsdt_addr_flg,rep_lon,rep_lat,rep_srid,rep_scale\n"
+        + "131067,0004002,1,139.787,35.699,EPSG:6668,25000\n",
+        encoding="utf-8",
+    )
+    _ = importer.import_file(path)
+    oaza = located_codec.locate("台東区浅草橋")
+    assert oaza.is_exact
+    assert degrees(oaza) == pytest.approx((35.698, 139.786), abs=1e-6)
 
 
 def test_residence_indication_town_ignores_parcels(located_codec: AddressCodec) -> None:

@@ -389,6 +389,38 @@ class PositionRepository:
             point=self._to_point(row[1:]),
         )
 
+    def list_points_within_oaza(self, lg_code: str, machiaza_id: str) -> list[RepresentativePoint]:
+        """
+        List the points of the chome and koaza of an oaza.
+
+        Parameters
+        ----------
+        lg_code : str
+            Six-digit local government code.
+        machiaza_id : str
+            Seven-digit town identifier of the oaza.
+
+        Returns
+        -------
+        list[RepresentativePoint]
+            Points ordered by town identifier, without that of the oaza itself.
+
+        Raises
+        ------
+        ValueError
+            If ``machiaza_id`` is not that of an oaza.
+        """
+        if not AddressCode(lg_code=lg_code, machiaza_id=machiaza_id).is_oaza:
+            raise ValueError(f"machiaza_id must be that of an oaza, got {machiaza_id!r}.")
+        # The identifiers of an oaza's chome and koaza differ from its own only in the
+        # last three digits, so they are the range right after it in the primary key.
+        rows: list[tuple[object, ...]] = self._connection.execute(
+            "SELECT longitude, latitude, epsg FROM town_positions "
+            + "WHERE lg_code = ? AND machiaza_id > ? AND machiaza_id <= ? ORDER BY machiaza_id",
+            (lg_code, machiaza_id, f"{machiaza_id[:4]}999"),
+        ).fetchall()
+        return [self._to_point(row) for row in rows]
+
     def find_lot(
         self, lg_code: str, machiaza_id: str, lot: LotNumber
     ) -> RepresentativePoint | None:

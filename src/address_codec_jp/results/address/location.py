@@ -12,7 +12,9 @@ class AddressLocation:
     Representative point of an address.
 
     When the registry has no point for the address itself, the point of the nearest
-    enclosing area is used, e.g. the block for a residence or the town for a block.
+    enclosing area is used, e.g. the block for a residence or the town for a block. An
+    oaza without a point of its own, as those divided into chome, is located at the mean
+    of the points of its chome and koaza.
 
     Registry points and census boundaries do not always agree, so the point may lie
     outside the boundary of its own town; ``boundary_check`` tells whether the point was

@@ -207,7 +207,8 @@ class Geocoder:
         """
         Find the representative point of a code, adding its lots and town boundaries first.
 
-        The point is kept as published and checked against the census boundaries of its
+        The point, published or the mean an ``AddressLocator`` gives an oaza without
+        one, is kept as it is and checked against the census boundaries of its
         municipality to find the narrowest enclosing area that contains it. When the
         boundaries cannot be added, the point is returned unchecked with a warning.
 

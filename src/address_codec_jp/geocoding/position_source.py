@@ -58,6 +58,24 @@ class PositionSource(Protocol):
         """
         ...
 
+    def list_points_within_oaza(self, lg_code: str, machiaza_id: str) -> list[RepresentativePoint]:
+        """
+        List the points of the chome and koaza of an oaza.
+
+        Parameters
+        ----------
+        lg_code : str
+            Six-digit local government code.
+        machiaza_id : str
+            Seven-digit town identifier of the oaza.
+
+        Returns
+        -------
+        list[RepresentativePoint]
+            Points ordered by town identifier, without that of the oaza itself.
+        """
+        ...
+
     def find_lot(
         self, lg_code: str, machiaza_id: str, lot: LotNumber
     ) -> RepresentativePoint | None:

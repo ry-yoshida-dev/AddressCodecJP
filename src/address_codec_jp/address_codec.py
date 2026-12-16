@@ -510,10 +510,12 @@ class AddressCodec:
         """
         Find the representative point of an address code.
 
-        The point is kept as published and checked against the census town boundaries
-        of its municipality: ``AddressLocation.boundary_check`` tells whether it was
-        checked and lies inside the municipality, and ``enclosing_code`` names the
-        narrowest enclosing area that contains it. With a ``cache``, the lots and the
+        An oaza without a published point, as those divided into chome, is located at the
+        mean of the points of its chome and koaza. Any other point is kept as published.
+        The point is checked against the census town boundaries of its municipality:
+        ``AddressLocation.boundary_check`` tells whether it was checked and lies inside
+        the municipality, and ``enclosing_code`` names the narrowest enclosing area that
+        contains it. With a ``cache``, the lots and the
         town boundaries of the municipality are added first; when the boundaries cannot
         be downloaded, the point is returned unchecked with a warning.
 
