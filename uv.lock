@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-06T02:46:23.383825Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -42,10 +42,10 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
     { name = "filelock", specifier = ">=4.2.4" },
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
-    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git" },
+    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
     { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.30" },
 ]
 provides-extras = ["api"]
@@ -89,6 +89,14 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
+]
+
+[[package]]
+name = "array-type"
+version = "0.1.0"
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+dependencies = [
+    { name = "numpy" },
 ]
 
 [[package]]
@@ -223,7 +231,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git#e0e0776c6c95d7200548c8bfbc0db3591ffa3ab9" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main#c1f64537b9e265cfe62a89d643d3414570ffdcff" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -681,7 +689,7 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
+source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
 
 [[package]]
 name = "pydantic"
@@ -974,10 +982,10 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#f3b9a717ab2d7c86d29135a46e4eff89130e2e7b" }
+source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#a0bc7aab29850175234246c9fd988ff4ee57c25f" }
 dependencies = [
+    { name = "array-type" },
     { name = "numpy" },
-    { name = "typing-extensions" },
 ]
 
 [[package]]
