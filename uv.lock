@@ -42,7 +42,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
     { name = "filelock", specifier = ">=4.2.4" },
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
     { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
@@ -231,7 +231,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main#c1f64537b9e265cfe62a89d643d3414570ffdcff" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#a82bb1215ad7704d04cc9bb5d3d64b603c57f607" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
