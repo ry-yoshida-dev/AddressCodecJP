@@ -60,6 +60,7 @@ convention = "numpy"
 "tests/**" = ["D103", "FBT001"]
 
 [tool.mypy]
+files = ["src", "tests"]
 strict = true
 python_version = "3.12"
 mypy_path = "src"
