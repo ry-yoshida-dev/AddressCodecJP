@@ -94,7 +94,7 @@ wheels = [
 [[package]]
 name = "array-type"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main#9000dfb88da405c2bff976895afdfff6a76096b4" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -231,7 +231,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#a82bb1215ad7704d04cc9bb5d3d64b603c57f607" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#9875c47e989c569247acace0510b49994d0b9dac" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -982,7 +982,7 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#a0bc7aab29850175234246c9fd988ff4ee57c25f" }
+source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#746b067dd27e5e3291d41fac26ef30f8fa4bc28d" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
