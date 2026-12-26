@@ -231,7 +231,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#9875c47e989c569247acace0510b49994d0b9dac" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#5f56ace37b6b4fde463c758d67809596e67a03fc" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
