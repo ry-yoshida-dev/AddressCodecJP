@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:18:59.36694Z"
+exclude-newer = "2026-12-19T12:19:00.957477Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -15,7 +15,7 @@ progress-bar = false
 
 [[package]]
 name = "address-codec-jp"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "filelock" },
