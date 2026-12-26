@@ -7,10 +7,10 @@ license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
     "filelock>=4.2.4",
-    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git@auto-refactoring",
+    "geo-coordinate>=0.0.1",
     "numpy>=2",
     "platformdirs>=4.13",
-    "progress-bar @ git+https://github.com/ry-yoshida-dev/ProgressBar.git@v0.1.0",
+    "progress-bar>=0.1.0",
 ]
 
 [project.scripts]
@@ -35,9 +35,6 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/address_codec_jp"]
@@ -81,3 +78,7 @@ exclude-newer-package = {array-type = false, progress-bar = false, units = false
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+progress-bar = {index = "ry-yoshida-dev"}
+geo-coordinate = {index = "ry-yoshida-dev"}

@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-19T12:30:11.578406Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -48,10 +48,10 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
     { name = "filelock", specifier = ">=4.2.4" },
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring" },
+    { name = "geo-coordinate", specifier = ">=0.0.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
-    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=v0.1.0" },
+    { name = "progress-bar", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.30" },
 ]
 provides-extras = ["api"]
@@ -241,11 +241,15 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#5f56ace37b6b4fde463c758d67809596e67a03fc" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
     { name = "units" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/GeoCoordinate/releases/download/v0.0.1/geo_coordinate-0.0.1.tar.gz", hash = "sha256:42cd0fd702160c4e9a4c63564874d6dcf68c68c99d750be99fffc99c455679ae" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/GeoCoordinate/releases/download/v0.0.1/geo_coordinate-0.0.1-py3-none-any.whl", hash = "sha256:de30985099efb34ea384106401e9489ca057dee1aeb1862f78d492994b6f1664" },
 ]
 
 [[package]]
@@ -699,7 +703,11 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=v0.1.0#710b8de6000c3967d07ab0fd9e2bbb8fe679b296" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ProgressBar/releases/download/v0.1.0/progress_bar-0.1.0.tar.gz", hash = "sha256:44c385a3f455c7cc403c5b4deae1d0d1bfe58491004a13f39e3eea81e30496d4" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/ProgressBar/releases/download/v0.1.0/progress_bar-0.1.0-py3-none-any.whl", hash = "sha256:b6bd5a2c44cc83324c4a539b2c0b3c620a460f351575dc9fcfa61f2528ce5295" },
+]
 
 [[package]]
 name = "pydantic"
@@ -992,10 +1000,14 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#265c520c02dddcfe5c9a41219154f68bd3743d0f" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0.tar.gz", hash = "sha256:e9584183bb95a9eb14169932bd07053181f490244498d43882984aa854c9638b" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0-py3-none-any.whl", hash = "sha256:96a0f2daf18f010ec52383dd61f0ec7ca19def21545b20ecd994a409318d4487" },
 ]
 
 [[package]]
