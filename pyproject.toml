@@ -80,7 +80,6 @@ exclude-newer-package = {progress-bar = false}
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
-explicit = true
 
 [tool.uv.sources]
 progress-bar = {index = "ry-yoshida-dev"}
