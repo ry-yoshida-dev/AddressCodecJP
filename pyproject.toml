@@ -1,16 +1,16 @@
 [project]
 name = "address-codec-jp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Normalize Japanese addresses and convert them to and from address codes based on the Address Base Registry."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
     "filelock>=4.2.4",
-    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git@auto-refactoring",
+    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git",
     "numpy>=2",
     "platformdirs>=4.13",
-    "progress-bar @ git+https://github.com/ry-yoshida-dev/ProgressBar.git@main",
+    "progress-bar>=0.1.0",
 ]
 
 [project.scripts]
@@ -76,3 +76,11 @@ filterwarnings = ["ignore::address_codec_jp.errors.TrialDatasetWarning"]
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {progress-bar = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+progress-bar = {index = "ry-yoshida-dev"}
