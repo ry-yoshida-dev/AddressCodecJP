@@ -7,11 +7,14 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:19:00.957477Z"
+exclude-newer = "2026-12-19T12:30:09.5965Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
 progress-bar = false
+array-type = false
+geo-coordinate = false
+units = false
 
 [[package]]
 name = "address-codec-jp"
@@ -45,7 +48,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
     { name = "filelock", specifier = ">=4.2.4" },
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
+    { name = "geo-coordinate", specifier = ">=0.0.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
     { name = "progress-bar", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
@@ -92,6 +95,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
+]
+
+[[package]]
+name = "array-type"
+version = "0.1.0"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/ArrayType/releases/download/v0.1.0/array_type-0.1.0.tar.gz", hash = "sha256:9bc450039ef8919037d5f1b4e0645434271653b32ed7a3f474f7de0b56561a71" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/ArrayType/releases/download/v0.1.0/array_type-0.1.0-py3-none-any.whl", hash = "sha256:c26839c63ac8108cb09531525bc6a685ef40fd974cc09f660a2e93e221598416" },
 ]
 
 [[package]]
@@ -226,11 +241,15 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git#e0e0776c6c95d7200548c8bfbc0db3591ffa3ab9" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
     { name = "units" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/GeoCoordinate/releases/download/v0.0.1/geo_coordinate-0.0.1.tar.gz", hash = "sha256:42cd0fd702160c4e9a4c63564874d6dcf68c68c99d750be99fffc99c455679ae" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/GeoCoordinate/releases/download/v0.0.1/geo_coordinate-0.0.1-py3-none-any.whl", hash = "sha256:de30985099efb34ea384106401e9489ca057dee1aeb1862f78d492994b6f1664" },
 ]
 
 [[package]]
@@ -981,10 +1000,14 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#f3b9a717ab2d7c86d29135a46e4eff89130e2e7b" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
+    { name = "array-type" },
     { name = "numpy" },
-    { name = "typing-extensions" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0.tar.gz", hash = "sha256:e9584183bb95a9eb14169932bd07053181f490244498d43882984aa854c9638b" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0-py3-none-any.whl", hash = "sha256:96a0f2daf18f010ec52383dd61f0ec7ca19def21545b20ecd994a409318d4487" },
 ]
 
 [[package]]
