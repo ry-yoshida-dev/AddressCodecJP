@@ -76,7 +76,7 @@ filterwarnings = ["ignore::address_codec_jp.errors.TrialDatasetWarning"]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {progress-bar = false}
+exclude-newer-package = {array-type = false, progress-bar = false, units = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
