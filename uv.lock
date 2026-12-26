@@ -7,8 +7,11 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-06T02:46:23.383825Z"
+exclude-newer = "2026-12-19T12:18:59.36694Z"
 exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+progress-bar = false
 
 [[package]]
 name = "address-codec-jp"
@@ -45,7 +48,7 @@ requires-dist = [
     { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
     { name = "numpy", specifier = ">=2" },
     { name = "platformdirs", specifier = ">=4.13" },
-    { name = "progress-bar", git = "https://github.com/ry-yoshida-dev/ProgressBar.git" },
+    { name = "progress-bar", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.30" },
 ]
 provides-extras = ["api"]
@@ -681,7 +684,11 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ProgressBar/releases/download/v0.1.0/progress_bar-0.1.0.tar.gz", hash = "sha256:44c385a3f455c7cc403c5b4deae1d0d1bfe58491004a13f39e3eea81e30496d4" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/ProgressBar/releases/download/v0.1.0/progress_bar-0.1.0-py3-none-any.whl", hash = "sha256:b6bd5a2c44cc83324c4a539b2c0b3c620a460f351575dc9fcfa61f2528ce5295" },
+]
 
 [[package]]
 name = "pydantic"
