@@ -19,10 +19,10 @@ settings.
 | [credit_writer.py](credit_writer.py) | `CreditWriter`: credits in the form required by the terms of use, with municipality names and map dates |
 | [data_source.py](data_source.py) | `DataSource`: Address Base Registry, parcel master, census boundaries, or registry maps |
 | [data_attribution.py](data_attribution.py) | `DataAttribution`: dataset to credit and the municipality it was used for |
-| [error_status.py](error_status.py) | `ErrorStatus`: HTTP status of each error |
+| [error_status_mapper.py](error_status_mapper.py) | `ErrorStatusMapper`: HTTP status of each error |
 | [invalid_request_error.py](invalid_request_error.py) | `InvalidRequestError`: input or option that cannot be interpreted (400) |
 | [request_too_large_error.py](request_too_large_error.py) | `RequestTooLargeError`: request body over the size limit (413) |
-| [request_size_limit.py](request_size_limit.py) | `RequestSizeLimit`: middleware that rejects a request body over the size limit before it is parsed |
+| [request_size_limiter.py](request_size_limiter.py) | `RequestSizeLimiter`: middleware that rejects a request body over the size limit before it is parsed |
 | [database_busy_error.py](database_busy_error.py) | `DatabaseBusyError`: database locked by another process (503 with `Retry-After`) |
 | [validation_issue.py](validation_issue.py) | `ValidationIssue`: one problem found by FastAPI's request validation, written into the 400 message |
 | [input_interpreter.py](input_interpreter.py) | `InputInterpreter`: parses request values, turning their `ValueError` into `InvalidRequestError` |

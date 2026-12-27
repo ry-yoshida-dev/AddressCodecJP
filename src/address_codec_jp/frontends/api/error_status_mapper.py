@@ -10,7 +10,7 @@ from address_codec_jp.frontends.api.invalid_request_error import InvalidRequestE
 from address_codec_jp.frontends.api.request_too_large_error import RequestTooLargeError
 
 
-class ErrorStatus:
+class ErrorStatusMapper:
     """Mapping from the errors of a query to HTTP status codes."""
 
     def of(self, error: Exception) -> HTTPStatus:

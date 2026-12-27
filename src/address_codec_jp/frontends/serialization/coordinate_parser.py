@@ -4,7 +4,7 @@ from typing import ClassVar
 from geo_coordinate import GeoCoordinate
 
 
-class CoordinateText:
+class CoordinateParser:
     """Parser of coordinates written as ``latitude,longitude`` in decimal degrees."""
 
     _PATTERN: ClassVar[re.Pattern[str]] = re.compile(

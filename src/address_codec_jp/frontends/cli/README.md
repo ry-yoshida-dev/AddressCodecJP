@@ -17,7 +17,7 @@ exit statuses, and `address-codec-jp <command> -h` for the options.
 | [subcommand_registry.py](subcommand_registry.py) | `SubcommandRegistry`: protocol of the sub-command group a parser adds commands to |
 | [database_maintainer.py](database_maintainer.py) | `DatabaseMaintainer`: runs `import`, `import-area`, `download`, `info`, and `cache` |
 | [command_arguments.py](command_arguments.py) | `CommandArguments`: typed argument namespace with enum-valued options, turned into `QueryOptions` for query commands |
-| [enum_argument.py](enum_argument.py) | `EnumArgument`: converts an option value to an enum member by case-insensitive name |
+| [enum_argument_converter.py](enum_argument_converter.py) | `EnumArgumentConverter`: converts an option value to an enum member by case-insensitive name |
 | [maintenance_command.py](maintenance_command.py) | `MaintenanceCommand`: `import`, `import-area`, `download`, `info`, and `cache`; the query sub-commands are the `QueryOperation` values |
 | [exit_status.py](exit_status.py) | `ExitStatus`: success, input failure, usage error, or fatal error |
 | [cache_action.py](cache_action.py) | `CacheAction`: `info`, `clear`, `refresh`, or `prepare` of the `cache` command |

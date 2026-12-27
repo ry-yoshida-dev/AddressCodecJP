@@ -11,7 +11,7 @@ provides the default database, built on first use.
 
 | Component | Responsibility |
 | --- | --- |
-| [address_codec.py](address_codec.py) | `AddressCodec` facade: match, match_group, encode, resolve, decode, list_children, list_by_postal_code, list_by_name, locate, find_nearest, find_area, find_areas_at; delegates to `AddressReader`, `AddressDirectory`, and `Geocoder` |
+| [address_codec.py](address_codec.py) | `AddressCodec` facade: match, match_group, encode, resolve, decode, list_children, list_by_postal_code, list_by_name, locate, find_nearest, find_area, find_areas_at; delegates to `AddressReader`, `AddressResolver`, and `Geocoder` |
 | [\_\_main\_\_.py](__main__.py) | `python -m address_codec_jp` entry point |
 | [address/](address/) | Address codes and registered units: prefecture, municipality, town, and lot numbers |
 | [geometry/](geometry/) | Representative points and polygons |

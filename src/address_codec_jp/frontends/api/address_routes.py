@@ -15,7 +15,7 @@ from address_codec_jp.frontends.api.query.answer import QueryAnswer
 from address_codec_jp.frontends.api.query.handler import QueryHandler
 from address_codec_jp.frontends.api.service_settings import ServiceSettings
 from address_codec_jp.frontends.query import QueryOperation, QueryOptions
-from address_codec_jp.frontends.serialization import EnumName, JsonValue
+from address_codec_jp.frontends.serialization import EnumNameParser, JsonValue
 
 type CrsName = Annotated[str, Query(description="tokyo, jgd2000, jgd2011, or wgs84.")]
 type CoordinateQuery = Annotated[
@@ -44,7 +44,7 @@ class AddressRoutes:
     def __init__(self, pool: CodecPool, settings: ServiceSettings) -> None:
         self._pool: CodecPool = pool
         self._settings: ServiceSettings = settings
-        self._crs_name: EnumName[GeodeticCrs] = EnumName(GeodeticCrs)
+        self._crs_parser: EnumNameParser[GeodeticCrs] = EnumNameParser(GeodeticCrs)
         self._interpreter: InputInterpreter = InputInterpreter()
 
     def build_router(self) -> APIRouter:
@@ -460,7 +460,7 @@ class AddressRoutes:
         return JSONResponse((await self._pool.run(answer)).to_json())
 
     def _parse_crs(self, crs: str) -> GeodeticCrs:
-        return self._interpreter.interpret(self._crs_name.parse, crs)
+        return self._interpreter.interpret(self._crs_parser.parse, crs)
 
     def _handler(self, codec: AddressCodec, coverage: DatasetCoverage) -> QueryHandler:
         return QueryHandler(

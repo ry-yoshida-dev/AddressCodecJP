@@ -1,5 +1,5 @@
 from address_codec_jp.database.storage.address_database import AddressDatabase
-from address_codec_jp.database.storage.address_directory import AddressDirectory
+from address_codec_jp.database.storage.address_resolver import AddressResolver
 from address_codec_jp.database.storage.area.batch import AreaBatch
 from address_codec_jp.database.storage.area.census_record import CensusAreaRecord
 from address_codec_jp.database.storage.area.imported_file import AreaImport
@@ -14,7 +14,7 @@ from address_codec_jp.database.storage.town_repository import TownRepository
 
 __all__ = [
     "AddressDatabase",
-    "AddressDirectory",
+    "AddressResolver",
     "AreaBatch",
     "AreaImport",
     "AreaRecord",

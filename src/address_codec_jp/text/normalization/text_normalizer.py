@@ -2,7 +2,7 @@ import re
 import unicodedata
 from typing import ClassVar
 
-from address_codec_jp.text.normalization.kanji_numeral import KanjiNumeral
+from address_codec_jp.text.normalization.kanji_numeral_converter import KanjiNumeralConverter
 from address_codec_jp.text.normalization.kanji_variants import KanjiVariants
 
 
@@ -31,7 +31,7 @@ class TextNormalizer:
 
     KANJI_CHARACTERS: ClassVar[str] = "㐀-鿿豈-﫿々"
     REMAINDER_BOUNDARY: ClassVar[str] = " "
-    _NUMERALS: ClassVar[str] = "0-9" + KanjiNumeral.CHARACTERS
+    _NUMERALS: ClassVar[str] = "0-9" + KanjiNumeralConverter.CHARACTERS
     _POSTAL_CODE: ClassVar[re.Pattern[str]] = re.compile(
         r"^〒?(?P<head>[0-9]{3})-?(?P<tail>[0-9]{4})"
     )
@@ -43,11 +43,11 @@ class TextNormalizer:
     _WHITESPACE_BETWEEN_NUMBERS: ClassVar[re.Pattern[str]] = re.compile(r"(?<=[0-9])\s+(?=[0-9])")
     # Lot numbers end with a digit or a marker such as 番, 番地, or 号.
     _WHITESPACE_BEFORE_KANJI_NUMBER: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?:(?<=[{_NUMERALS}番号])|(?<=番地))\\s+(?=[{KanjiNumeral.CHARACTERS}])"
+        f"(?:(?<=[{_NUMERALS}番号])|(?<=番地))\\s+(?=[{KanjiNumeralConverter.CHARACTERS}])"
     )
     # Every whitespace except the single space that _WHITESPACE_BEFORE_KANJI_NUMBER leaves.
     _WHITESPACE_OUTSIDE_BOUNDARY: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?<![{_NUMERALS}番号])(?<!番地)\\s+|\\s+(?![{KanjiNumeral.CHARACTERS}])"
+        f"(?<![{_NUMERALS}番号])(?<!番地)\\s+|\\s+(?![{KanjiNumeralConverter.CHARACTERS}])"
     )
     _KE_VARIANTS: ClassVar[re.Pattern[str]] = re.compile(
         f"(?<=[{KANJI_CHARACTERS}0-9])[ヶヵケがガ](?=[{KANJI_CHARACTERS}0-9])"
@@ -64,9 +64,11 @@ class TextNormalizer:
     _KATAKANA_LONG_VOWEL: ClassVar[re.Pattern[str]] = re.compile("(?<=[ァ-ヴ]{2})-(?![0-9])")
     _TRAILING_LONG_VOWEL: ClassVar[re.Pattern[str]] = re.compile("(?<=[ァ-ヴ]{2})ー$")
     _KANJI_NUMBER: ClassVar[re.Pattern[str]] = re.compile(
-        f"[{KanjiNumeral.CHARACTERS}]+(?=丁目|丁|番|号|条|線|地割|の|ノ|之|-)"
+        f"[{KanjiNumeralConverter.CHARACTERS}]+(?=丁目|丁|番|号|条|線|地割|の|ノ|之|-)"
     )
-    _TRAILING_KANJI_NUMBER: ClassVar[re.Pattern[str]] = re.compile(f"[{KanjiNumeral.CHARACTERS}]+$")
+    _TRAILING_KANJI_NUMBER: ClassVar[re.Pattern[str]] = re.compile(
+        f"[{KanjiNumeralConverter.CHARACTERS}]+$"
+    )
     _NAME_ENDING_NUMERAL: ClassVar[str] = "一"
     # Sapporo-style grid addresses abbreviate 北3条西1丁目 as 北3西1.
     _GRID_ABBREVIATION: ClassVar[re.Pattern[str]] = re.compile(
@@ -276,11 +278,11 @@ class TextNormalizer:
 
     def _replace_kanji_number(self, matched: re.Match[str]) -> str:
         text = matched.group()
-        value = KanjiNumeral.parse(text)
+        value = KanjiNumeralConverter.parse(text)
         if value is not None:
             return str(value)
         name_ending = text[:1]
-        number_value = KanjiNumeral.parse(text[1:])
+        number_value = KanjiNumeralConverter.parse(text[1:])
         if name_ending == self._NAME_ENDING_NUMERAL and number_value is not None:
             return name_ending + str(number_value)
         return text

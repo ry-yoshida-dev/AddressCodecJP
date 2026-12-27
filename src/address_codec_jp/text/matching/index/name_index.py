@@ -6,7 +6,7 @@ from typing import ClassVar
 from address_codec_jp.address import Town
 from address_codec_jp.results import MatchTier
 from address_codec_jp.text.matching.index.candidate_set import CandidateSet
-from address_codec_jp.text.normalization import KanjiNumeral, TextNormalizer
+from address_codec_jp.text.normalization import KanjiNumeralConverter, TextNormalizer
 
 
 class NameIndex:
@@ -37,7 +37,7 @@ class NameIndex:
     _NUMBER_CONTINUATION: ClassVar[re.Pattern[str]] = re.compile("-?[0-9]")
     # A 字 right after a numeral is part of a koaza name such as 1字 or 十字.
     _NAME_MARKERS: ClassVar[re.Pattern[str]] = re.compile(
-        f"^字|[大小]字|(?<![0-9{KanjiNumeral.CHARACTERS}])字(?=.)"
+        f"^字|[大小]字|(?<![0-9{KanjiNumeralConverter.CHARACTERS}])字(?=.)"
     )
 
     _FOLDED_CONNECTIVES: ClassVar[re.Pattern[str]] = re.compile(
@@ -46,7 +46,7 @@ class NameIndex:
     # Normalization converts a numeral before の (四ノ宮 becomes 4ノ宮) but not before
     # other kanji (四宮), so the number is written back in kanji before の is dropped.
     _NUMBER_BEFORE_CONNECTIVE: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?<![0-9])[0-9]+(?=の(?![{KanjiNumeral.CHARACTERS}])[{TextNormalizer.KANJI_CHARACTERS}])"
+        f"(?<![0-9])[0-9]+(?=の(?![{KanjiNumeralConverter.CHARACTERS}])[{TextNormalizer.KANJI_CHARACTERS}])"
     )
     _OPTIONAL_NAME_SUFFIX: ClassVar[str] = "町"
     _MIN_STEM_LENGTH: ClassVar[int] = 2
@@ -179,7 +179,7 @@ class NameIndex:
 
     @staticmethod
     def _to_kanji_numeral(matched: re.Match[str]) -> str:
-        return KanjiNumeral.from_int(int(matched.group()))
+        return KanjiNumeralConverter.from_int(int(matched.group()))
 
     @classmethod
     def _remove(

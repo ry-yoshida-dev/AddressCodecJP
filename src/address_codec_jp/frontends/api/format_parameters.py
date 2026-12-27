@@ -3,7 +3,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field
 
 from address_codec_jp.frontends.api.input_interpreter import InputInterpreter
-from address_codec_jp.frontends.serialization import EnumName
+from address_codec_jp.frontends.serialization import EnumNameParser
 from address_codec_jp.text.formatting import (
     AddressFormat,
     DigitWidth,
@@ -49,9 +49,9 @@ class FormatParameters(BaseModel):
         """
         interpreter = InputInterpreter()
         return AddressFormat(
-            numeral_style=interpreter.interpret(EnumName(NumeralStyle).parse, self.numeral),
-            lot_style=interpreter.interpret(EnumName(LotStyle).parse, self.lot),
-            digit_width=interpreter.interpret(EnumName(DigitWidth).parse, self.width),
+            numeral_style=interpreter.interpret(EnumNameParser(NumeralStyle).parse, self.numeral),
+            lot_style=interpreter.interpret(EnumNameParser(LotStyle).parse, self.lot),
+            digit_width=interpreter.interpret(EnumNameParser(DigitWidth).parse, self.width),
             is_prefecture_included=self.is_prefecture_included,
             is_county_included=self.is_county_included,
             name_script=NameScript.KATAKANA if self.is_kana else NameScript.KANJI,

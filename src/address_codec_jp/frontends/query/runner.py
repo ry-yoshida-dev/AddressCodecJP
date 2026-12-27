@@ -10,7 +10,11 @@ from address_codec_jp.frontends.query.operation import QueryOperation
 from address_codec_jp.frontends.query.options import QueryOptions
 from address_codec_jp.frontends.query.record import QueryRecord
 from address_codec_jp.frontends.query.text_interpreter import TextInterpreter
-from address_codec_jp.frontends.serialization import CoordinateText, ResultRows, ResultSerializer
+from address_codec_jp.frontends.serialization import (
+    CoordinateParser,
+    ResultRowSerializer,
+    ResultSerializer,
+)
 from address_codec_jp.results import BoundaryCheck
 
 
@@ -40,8 +44,8 @@ class QueryRunner:
         self._interpreter: TextInterpreter = interpreter
         self._guard: QueryGuard = guard
         self._serializer: ResultSerializer = ResultSerializer(codec)
-        self._rows: ResultRows = ResultRows(self._serializer)
-        self._coordinate_text: CoordinateText = CoordinateText()
+        self._row_serializer: ResultRowSerializer = ResultRowSerializer(self._serializer)
+        self._coordinate_parser: CoordinateParser = CoordinateParser()
 
     def run(self, operation: QueryOperation, input_text: str, options: QueryOptions) -> QueryRecord:
         """
@@ -74,7 +78,7 @@ class QueryRunner:
         interpreter = self._interpreter
         guard = self._guard
         serializer = self._serializer
-        rows = self._rows
+        rows = self._row_serializer
         address_format = options.address_format
         match operation:
             case QueryOperation.ENCODE:
@@ -155,7 +159,7 @@ class QueryRunner:
         return self._interpreter.interpret(AddressCode.parse, input_text)
 
     def _parse_coordinate(self, input_text: str) -> GeoCoordinate:
-        return self._interpreter.interpret(self._coordinate_text.parse, input_text)
+        return self._interpreter.interpret(self._coordinate_parser.parse, input_text)
 
     def _encode(self, input_text: str, options: QueryOptions) -> AddressCode:
         return self._interpreter.interpret(
@@ -170,7 +174,7 @@ class QueryRunner:
         location = self._codec.locate_code(code, options.crs)
         return QueryRecord(
             self._serializer.location(location),
-            lambda: self._rows.location(location),
+            lambda: self._row_serializer.location(location),
             lot_code=location.located_code,
             is_census_boundary_checked=location.boundary_check is not BoundaryCheck.UNCHECKED,
         )
@@ -185,7 +189,7 @@ class QueryRunner:
         address = self._serializer.render(nearest.code).address
         return QueryRecord(
             self._serializer.nearest(nearest, address),
-            lambda: self._rows.nearest(nearest, address),
+            lambda: self._row_serializer.nearest(nearest, address),
             lot_code=nearest.code,
         )
 
@@ -195,6 +199,6 @@ class QueryRunner:
         is_geometry_included = options.is_geometry_included
         return QueryRecord(
             self._serializer.area(area, is_geometry_included=is_geometry_included),
-            lambda: self._rows.area(area, is_geometry_included=is_geometry_included),
+            lambda: self._row_serializer.area(area, is_geometry_included=is_geometry_included),
             areas=(area,),
         )
