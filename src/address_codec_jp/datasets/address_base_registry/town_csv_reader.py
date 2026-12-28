@@ -7,7 +7,7 @@ from address_codec_jp.address import LotSystem, Municipality, Town
 from address_codec_jp.datasets.address_base_registry.csv_file import AbrCsvFile
 from address_codec_jp.datasets.address_base_registry.dataset import AbrDataset
 from address_codec_jp.errors import RegistryFormatError
-from address_codec_jp.text.normalization import KanjiNumeral
+from address_codec_jp.text.normalization import KanjiNumeralConverter
 
 
 class AbrTownCsvReader:
@@ -34,7 +34,7 @@ class AbrTownCsvReader:
     _POSTAL_CODE_SEPARATOR: ClassVar[str] = ";"
     _STREET_DIRECTION_CODE: ClassVar[str] = "2"
     _CHOME: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?P<number>[0-9０-９]+|[{KanjiNumeral.CHARACTERS}]+)丁目?"
+        f"(?P<number>[0-9０-９]+|[{KanjiNumeralConverter.CHARACTERS}]+)丁目?"
     )
 
     def read(self, path: Path) -> Iterator[Town]:
@@ -121,6 +121,6 @@ class AbrTownCsvReader:
         if matched is None:
             return None
         number = matched.group("number")
-        if number[0] in KanjiNumeral.CHARACTERS:
-            return KanjiNumeral.to_int(number)
+        if number[0] in KanjiNumeralConverter.CHARACTERS:
+            return KanjiNumeralConverter.to_int(number)
         return int(number)

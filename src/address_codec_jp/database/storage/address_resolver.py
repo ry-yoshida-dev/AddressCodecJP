@@ -9,7 +9,7 @@ from address_codec_jp.database.storage.town_repository import TownRepository
 from address_codec_jp.errors import AddressNotFoundError
 
 
-class AddressDirectory:
+class AddressResolver:
     """
     Lookup of the registered areas of address codes and of the areas directly under them.
 

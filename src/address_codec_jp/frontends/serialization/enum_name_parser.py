@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class EnumName[EnumType: Enum]:
+class EnumNameParser[EnumType: Enum]:
     """
     Converter of a text value to a member of an enum, by member name.
 

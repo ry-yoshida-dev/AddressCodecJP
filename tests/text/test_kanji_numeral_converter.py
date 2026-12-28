@@ -1,6 +1,6 @@
 import pytest
 
-from address_codec_jp.text.normalization import KanjiNumeral
+from address_codec_jp.text.normalization import KanjiNumeralConverter
 
 
 @pytest.mark.parametrize(
@@ -16,36 +16,36 @@ from address_codec_jp.text.normalization import KanjiNumeral
     ],
 )
 def test_to_int(text: str, expected: int) -> None:
-    assert KanjiNumeral.to_int(text) == expected
+    assert KanjiNumeralConverter.to_int(text) == expected
 
 
 @pytest.mark.parametrize(
     ("value", "expected"), [(1, "一"), (10, "十"), (23, "二十三"), (1205, "千二百五")]
 )
 def test_from_int(value: int, expected: str) -> None:
-    assert KanjiNumeral.from_int(value) == expected
+    assert KanjiNumeralConverter.from_int(value) == expected
 
 
 def test_round_trip() -> None:
     assert all(
-        KanjiNumeral.to_int(KanjiNumeral.from_int(value)) == value
+        KanjiNumeralConverter.to_int(KanjiNumeralConverter.from_int(value)) == value
         for value in [*range(10000), 12345, 100000]
     )
 
 
 def test_from_int_uses_digits_from_ten_thousand() -> None:
-    assert KanjiNumeral.from_int(10000) == "一〇〇〇〇"
+    assert KanjiNumeralConverter.from_int(10000) == "一〇〇〇〇"
 
 
 @pytest.mark.parametrize(
     "text", ["〇十", "一二十", "十十", "百千", "五七十二", "一十二", "一百", "一千", ""]
 )
 def test_rejects_invalid_positional(text: str) -> None:
-    assert KanjiNumeral.parse(text) is None
+    assert KanjiNumeralConverter.parse(text) is None
     with pytest.raises(ValueError, match="Not a valid kanji numeral"):
-        _ = KanjiNumeral.to_int(text)
+        _ = KanjiNumeralConverter.to_int(text)
 
 
 def test_rejects_non_numeral() -> None:
     with pytest.raises(ValueError, match="Not a valid kanji numeral"):
-        _ = KanjiNumeral.to_int("丸")
+        _ = KanjiNumeralConverter.to_int("丸")

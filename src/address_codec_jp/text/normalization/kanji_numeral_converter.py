@@ -1,7 +1,7 @@
 from typing import ClassVar
 
 
-class KanjiNumeral:
+class KanjiNumeralConverter:
     """
     Conversion between non-negative integers and kanji numerals.
 

@@ -14,9 +14,9 @@ from address_codec_jp.errors import AddressCodecError
 from address_codec_jp.frontends.api.address_routes import AddressRoutes
 from address_codec_jp.frontends.api.codec_pool import CodecPool
 from address_codec_jp.frontends.api.database_busy_error import DatabaseBusyError
-from address_codec_jp.frontends.api.error_status import ErrorStatus
+from address_codec_jp.frontends.api.error_status_mapper import ErrorStatusMapper
 from address_codec_jp.frontends.api.invalid_request_error import InvalidRequestError
-from address_codec_jp.frontends.api.request_size_limit import RequestSizeLimit
+from address_codec_jp.frontends.api.request_size_limiter import RequestSizeLimiter
 from address_codec_jp.frontends.api.service_settings import ServiceSettings
 from address_codec_jp.frontends.api.validation_issue import ValidationIssue
 from address_codec_jp.frontends.serialization import ErrorSerializer, JsonValue
@@ -67,7 +67,7 @@ class ApplicationFactory:
 
     def __init__(self, settings: ServiceSettings) -> None:
         self._settings: ServiceSettings = settings
-        self._error_status: ErrorStatus = ErrorStatus()
+        self._error_status_mapper: ErrorStatusMapper = ErrorStatusMapper()
         self._error_serializer: ErrorSerializer = ErrorSerializer()
 
     @classmethod
@@ -125,7 +125,7 @@ class ApplicationFactory:
             lifespan=lifespan,
         )
         application.include_router(AddressRoutes(pool, self._settings).build_router())
-        application.add_middleware(RequestSizeLimit, max_bytes=self._settings.max_request_bytes)
+        application.add_middleware(RequestSizeLimiter, max_bytes=self._settings.max_request_bytes)
         application.add_exception_handler(AddressCodecError, self._respond_error)
         application.add_exception_handler(InvalidRequestError, self._respond_error)
         application.add_exception_handler(DatabaseBusyError, self._respond_error)
@@ -134,7 +134,7 @@ class ApplicationFactory:
         return application
 
     def _respond_error(self, request: Request, error: Exception) -> JSONResponse:
-        status = self._error_status.of(error)
+        status = self._error_status_mapper.of(error)
         if status is HTTPStatus.INTERNAL_SERVER_ERROR:
             _LOGGER.error("Request to %s failed.", request.url.path, exc_info=error)
             return self._respond_internal_error(request, error)

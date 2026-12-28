@@ -7,7 +7,7 @@ from address_codec_jp.frontends.api.data_attribution import DataAttribution
 from address_codec_jp.frontends.api.data_source import DataSource
 from address_codec_jp.frontends.api.database_busy_error import DatabaseBusyError
 from address_codec_jp.frontends.api.dataset_coverage import DatasetCoverage
-from address_codec_jp.frontends.api.error_status import ErrorStatus
+from address_codec_jp.frontends.api.error_status_mapper import ErrorStatusMapper
 from address_codec_jp.frontends.api.format_parameters import FormatParameters
 from address_codec_jp.frontends.api.input_interpreter import InputInterpreter
 from address_codec_jp.frontends.api.invalid_request_error import InvalidRequestError
@@ -15,7 +15,7 @@ from address_codec_jp.frontends.api.opened_codec import OpenedCodec
 from address_codec_jp.frontends.api.query.answer import QueryAnswer
 from address_codec_jp.frontends.api.query.coverage_guard import CoverageGuard
 from address_codec_jp.frontends.api.query.handler import QueryHandler
-from address_codec_jp.frontends.api.request_size_limit import RequestSizeLimit
+from address_codec_jp.frontends.api.request_size_limiter import RequestSizeLimiter
 from address_codec_jp.frontends.api.request_too_large_error import RequestTooLargeError
 from address_codec_jp.frontends.api.service_settings import ServiceSettings
 from address_codec_jp.frontends.api.validation_issue import ValidationIssue
@@ -31,14 +31,14 @@ __all__ = [
     "DataSource",
     "DatabaseBusyError",
     "DatasetCoverage",
-    "ErrorStatus",
+    "ErrorStatusMapper",
     "FormatParameters",
     "InputInterpreter",
     "InvalidRequestError",
     "OpenedCodec",
     "QueryAnswer",
     "QueryHandler",
-    "RequestSizeLimit",
+    "RequestSizeLimiter",
     "RequestTooLargeError",
     "ServiceSettings",
     "ValidationIssue",

@@ -15,7 +15,7 @@ from address_codec_jp.frontends.api.credit_writer import CreditWriter
 from address_codec_jp.frontends.api.data_attribution import DataAttribution
 from address_codec_jp.frontends.api.data_source import DataSource
 from address_codec_jp.frontends.api.dataset_coverage import DatasetCoverage
-from address_codec_jp.frontends.api.error_status import ErrorStatus
+from address_codec_jp.frontends.api.error_status_mapper import ErrorStatusMapper
 from address_codec_jp.frontends.api.input_interpreter import InputInterpreter
 from address_codec_jp.frontends.api.invalid_request_error import InvalidRequestError
 from address_codec_jp.frontends.api.query.answer import QueryAnswer
@@ -89,7 +89,7 @@ class QueryHandler:
         )
         self._max_input_length: int = max_input_length
         self._error_serializer: ErrorSerializer = ErrorSerializer()
-        self._error_status: ErrorStatus = ErrorStatus()
+        self._error_status_mapper: ErrorStatusMapper = ErrorStatusMapper()
 
     def answer(
         self, operation: QueryOperation, input_text: str, options: QueryOptions
@@ -159,7 +159,7 @@ class QueryHandler:
                 results.append(
                     {
                         "input": input_text,
-                        "status": int(self._error_status.of(error)),
+                        "status": int(self._error_status_mapper.of(error)),
                         **self._error_serializer.serialize(error),
                     }
                 )

@@ -10,7 +10,7 @@ from address_codec_jp.address import Address, AddressCode
 from address_codec_jp.database.cache import DatabaseCache
 from address_codec_jp.database.storage import (
     AddressDatabase,
-    AddressDirectory,
+    AddressResolver,
     AreaImport,
     DatasetImport,
 )
@@ -32,7 +32,7 @@ class AddressCodec:
 
     A codec only reads its database; use ``RegistryImporter`` to import registry
     datasets. Text is read by ``AddressReader``, codes are resolved by
-    ``AddressDirectory``, and points and shapes are found by ``Geocoder``, which adds
+    ``AddressResolver``, and points and shapes are found by ``Geocoder``, which adds
     the datasets of a municipality from ``cache`` before they are needed. Matching
     indexes are built from the database on first use, so create the codec after
     importing. A codec must be used only in the thread that opened it.
@@ -59,7 +59,7 @@ class AddressCodec:
     def __init__(self, database: AddressDatabase, cache: DatabaseCache | None = None) -> None:
         self._database: AddressDatabase = database
         self._reader: AddressReader = AddressReader(database.towns)
-        self._directory: AddressDirectory = AddressDirectory(database.towns)
+        self._resolver: AddressResolver = AddressResolver(database.towns)
         self._formatter: AddressFormatter = AddressFormatter()
         self._geocoder: Geocoder = Geocoder(
             database.towns, database.positions, database.areas, cache
@@ -348,7 +348,7 @@ class AddressCodec:
         AddressNotFoundError
             If the area of the code is not registered.
         """
-        return self._directory.resolve(self._parse_code(code))
+        return self._resolver.resolve(self._parse_code(code))
 
     def list_children(self, code: AddressCode | str) -> list[Address]:
         """
@@ -378,7 +378,7 @@ class AddressCodec:
         ...     [codec.decode(child.code) for child in codec.list_children("131016-0011000")]
         ['東京都千代田区丸の内1丁目', '東京都千代田区丸の内2丁目', '東京都千代田区丸の内3丁目']
         """
-        return self._directory.list_children(self._parse_code(code))
+        return self._resolver.list_children(self._parse_code(code))
 
     def decode(
         self, code: AddressCode | str, address_format: AddressFormat = DEFAULT_FORMAT
@@ -423,7 +423,7 @@ class AddressCodec:
         ValueError
             If the text is not a postal code.
         """
-        return self._directory.list_by_postal_code(self._reader.parse_postal_code(postal_code))
+        return self._resolver.list_by_postal_code(self._reader.parse_postal_code(postal_code))
 
     def list_by_name(self, name: str, *, within: AddressCode | str | None = None) -> list[Address]:
         """

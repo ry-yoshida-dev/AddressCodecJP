@@ -7,7 +7,7 @@ from address_codec_jp.text.formatting.digit_width import DigitWidth
 from address_codec_jp.text.formatting.lot_style import LotStyle
 from address_codec_jp.text.formatting.name_script import NameScript
 from address_codec_jp.text.formatting.numeral_style import NumeralStyle
-from address_codec_jp.text.normalization import KanjiNumeral
+from address_codec_jp.text.normalization import KanjiNumeralConverter
 
 
 class AddressFormatter:
@@ -188,4 +188,4 @@ class AddressFormatter:
             case NumeralStyle.ARABIC:
                 return str(number)
             case NumeralStyle.KANJI:
-                return KanjiNumeral.from_int(number)
+                return KanjiNumeralConverter.from_int(number)

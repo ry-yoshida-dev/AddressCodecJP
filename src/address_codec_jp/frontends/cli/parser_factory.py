@@ -6,7 +6,7 @@ from geo_coordinate import GeodeticCrs
 from address_codec_jp.address_codec import AddressCodec
 from address_codec_jp.datasets.download import RegistryDownloader
 from address_codec_jp.frontends.cli.cache_action import CacheAction
-from address_codec_jp.frontends.cli.enum_argument import EnumArgument
+from address_codec_jp.frontends.cli.enum_argument_converter import EnumArgumentConverter
 from address_codec_jp.frontends.cli.maintenance_command import MaintenanceCommand
 from address_codec_jp.frontends.cli.output_format import OutputFormat
 from address_codec_jp.frontends.cli.query_input import QueryInput
@@ -43,21 +43,21 @@ class ParserFactory:
         subparsers = parser.add_subparsers(dest=argparse.SUPPRESS, metavar="command", required=True)
 
         query_parser = argparse.ArgumentParser(add_help=False)
-        output_argument = EnumArgument(OutputFormat)
+        output_converter = EnumArgumentConverter(OutputFormat)
         _ = query_parser.add_argument(
             "--output",
-            type=output_argument,
-            metavar=output_argument.metavar,
+            type=output_converter,
+            metavar=output_converter.metavar,
             default=OutputFormat.TSV,
             help="tsv with the input first on every line, or jsonl with one object per "
             + "input; both include errors in place of results.",
         )
         crs_parser = argparse.ArgumentParser(add_help=False)
-        crs_argument = EnumArgument(GeodeticCrs)
+        crs_converter = EnumArgumentConverter(GeodeticCrs)
         _ = crs_parser.add_argument(
             "--crs",
-            type=crs_argument,
-            metavar=crs_argument.metavar,
+            type=crs_converter,
+            metavar=crs_converter.metavar,
             default=GeodeticCrs.JGD2011,
             help="Datum of coordinates (jgd2011 by default).",
         )
@@ -101,11 +101,11 @@ class ParserFactory:
             MaintenanceCommand.CACHE,
             help_text="Show, clear, or refresh the default database in the user cache directory.",
         )
-        cache_action_argument = EnumArgument(CacheAction)
+        cache_action_converter = EnumArgumentConverter(CacheAction)
         _ = cache_parser.add_argument(
             "cache_action",
-            type=cache_action_argument,
-            metavar=cache_action_argument.metavar,
+            type=cache_action_converter,
+            metavar=cache_action_converter.metavar,
             nargs="?",
             default=CacheAction.INFO,
             help="info (default), clear, refresh, or prepare.",
@@ -303,26 +303,26 @@ class ParserFactory:
         return command_parser
 
     def _add_format_arguments(self, parser: argparse.ArgumentParser) -> None:
-        numeral_argument = EnumArgument(NumeralStyle)
+        numeral_converter = EnumArgumentConverter(NumeralStyle)
         _ = parser.add_argument(
             "--numeral",
-            type=numeral_argument,
-            metavar=numeral_argument.metavar,
+            type=numeral_converter,
+            metavar=numeral_converter.metavar,
             default=NumeralStyle.ARABIC,
         )
-        lot_argument = EnumArgument(LotStyle)
+        lot_converter = EnumArgumentConverter(LotStyle)
         _ = parser.add_argument(
             "--lot",
-            type=lot_argument,
-            metavar=lot_argument.metavar,
+            type=lot_converter,
+            metavar=lot_converter.metavar,
             default=LotStyle.AUTOMATIC,
             help="Lot notation; automatic follows the numbering system of the town.",
         )
-        width_argument = EnumArgument(DigitWidth)
+        width_converter = EnumArgumentConverter(DigitWidth)
         _ = parser.add_argument(
             "--width",
-            type=width_argument,
-            metavar=width_argument.metavar,
+            type=width_converter,
+            metavar=width_converter.metavar,
             default=DigitWidth.HALF,
         )
         _ = parser.add_argument(

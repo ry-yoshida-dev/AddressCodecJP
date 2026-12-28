@@ -3,7 +3,7 @@ from address_codec_jp.frontends.serialization.result_serializer import ResultSer
 from address_codec_jp.results import AddressArea, AddressLocation, AddressMatch, NearestAddress
 
 
-class ResultRows:
+class ResultRowSerializer:
     """
     Converter of codec results to the tab-separated rows of the command line.
 

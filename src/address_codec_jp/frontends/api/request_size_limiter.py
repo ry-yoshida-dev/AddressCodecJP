@@ -8,7 +8,7 @@ from address_codec_jp.frontends.api.request_too_large_error import RequestTooLar
 from address_codec_jp.frontends.serialization import ErrorSerializer
 
 
-class RequestSizeLimit:
+class RequestSizeLimiter:
     """
     ASGI middleware that rejects a request body larger than a limit before it is parsed.
 
