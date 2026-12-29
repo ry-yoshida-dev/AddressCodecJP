@@ -372,6 +372,45 @@ def test_point_is_returned_unchecked_when_boundaries_cannot_be_added(
     assert location.boundary_check is BoundaryCheck.UNCHECKED
 
 
+@pytest.mark.usefixtures("located_codec")
+def test_boundaries_are_not_added_for_a_point_asked_for_unchecked(
+    importer: RegistryImporter,
+) -> None:
+    database = importer.database
+    code = AddressCode.parse("113247-0001000")
+    geocoder = Geocoder(
+        database.towns, database.positions, database.areas, FailingBoundarySupplier()
+    )
+    with pytest.warns(BoundaryUnavailableWarning):
+        checked = geocoder.locate(code, GeodeticCrs.JGD2011)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", BoundaryUnavailableWarning)
+        unchecked = geocoder.locate(code, GeodeticCrs.JGD2011, is_boundary_checked=False)
+    assert unchecked == checked
+
+
+def test_point_asked_for_unchecked_is_the_same_as_the_checked_one(
+    located_codec: AddressCodec, importer: RegistryImporter
+) -> None:
+    town = CensusAreaRecord(
+        key_code="113247001",
+        lg_code="113247",
+        name="竹間沢",
+        shape=box(139.0, 35.0, 140.0, 36.0),
+        is_land=True,
+        towns=frozenset(),
+    )
+    _ = importer.database.areas.save_census_areas([town])
+    address = "三芳町竹間沢123-4"
+    checked = located_codec.locate(address)
+    unchecked = located_codec.locate(address, is_boundary_checked=False)
+    assert checked.boundary_check is BoundaryCheck.ENCLOSED
+    assert unchecked == replace(
+        checked, enclosing_code=None, boundary_check=BoundaryCheck.UNCHECKED
+    )
+    assert located_codec.locate_code(checked.code, is_boundary_checked=False) == unchecked
+
+
 def test_point_is_not_checked_without_boundaries(located_codec: AddressCodec) -> None:
     location = located_codec.locate("三芳町竹間沢123-4")
     assert location.is_exact

@@ -203,7 +203,9 @@ class Geocoder:
         oaza = self._find_street_oaza(area.lg_code, area.machiaza_id)
         return area if oaza is None else oaza
 
-    def locate(self, code: AddressCode, crs: GeodeticCrs) -> AddressLocation:
+    def locate(
+        self, code: AddressCode, crs: GeodeticCrs, *, is_boundary_checked: bool = True
+    ) -> AddressLocation:
         """
         Find the representative point of a code, adding its lots and town boundaries first.
 
@@ -218,6 +220,8 @@ class Geocoder:
             Address code to locate.
         crs : GeodeticCrs
             Datum of the returned coordinate.
+        is_boundary_checked : bool
+            Whether the point is checked. When not, no boundary is added or read.
 
         Returns
         -------
@@ -233,8 +237,11 @@ class Geocoder:
         """
         owner = self._to_lot_owner(code)
         self._ensure_lots(owner)
-        self._try_ensure_boundaries(owner)
-        location = self._enclosing_finder.check(self._locator.locate(owner, crs))
+        if is_boundary_checked:
+            self._try_ensure_boundaries(owner)
+        location = self._locator.locate(owner, crs)
+        if is_boundary_checked:
+            location = self._enclosing_finder.check(location)
         if location.located_code.is_lot:
             self._warn_trial_dataset()
         if owner == code:
@@ -459,8 +466,9 @@ class Geocoder:
             )
 
     def _ensure_lots(self, code: AddressCode) -> None:
-        if self._supplier is not None and code.is_lot:
-            self._supplier.ensure_lots([code.lg_code])
+        if self._supplier is not None:
+            # Called for areas without lots too, as a cache then refuses a replaced database.
+            self._supplier.ensure_lots([code.lg_code] if code.is_lot else [])
 
     def _ensure_areas_at(
         self,

@@ -475,6 +475,7 @@ class AddressCodec:
         is_lot_verified: bool = False,
         within: AddressCode | str | None = None,
         is_partial_match_allowed: bool = False,
+        is_boundary_checked: bool = True,
     ) -> AddressLocation:
         """
         Find the representative point of a free-form address.
@@ -502,10 +503,15 @@ class AddressCodec:
                 is_partial_match_allowed=is_partial_match_allowed,
             ),
             crs,
+            is_boundary_checked=is_boundary_checked,
         )
 
     def locate_code(
-        self, code: AddressCode | str, crs: GeodeticCrs = GeodeticCrs.JGD2011
+        self,
+        code: AddressCode | str,
+        crs: GeodeticCrs = GeodeticCrs.JGD2011,
+        *,
+        is_boundary_checked: bool = True,
     ) -> AddressLocation:
         """
         Find the representative point of an address code.
@@ -525,6 +531,10 @@ class AddressCodec:
             Address code or its string form.
         crs : GeodeticCrs
             Datum of the returned coordinate.
+        is_boundary_checked : bool
+            Whether the point is checked against the town boundaries. When not, the point
+            is the same but unchecked, and no boundary is downloaded; use it when only the
+            point is needed.
 
         Returns
         -------
@@ -553,7 +563,9 @@ class AddressCodec:
         BoundaryUnavailableWarning
             When the town boundaries have to be added to ``cache`` and cannot be.
         """
-        return self._geocoder.locate(self._parse_code(code), crs)
+        return self._geocoder.locate(
+            self._parse_code(code), crs, is_boundary_checked=is_boundary_checked
+        )
 
     def find_nearest(
         self,

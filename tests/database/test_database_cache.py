@@ -515,6 +515,17 @@ def test_codec_on_a_refreshed_database_must_be_reopened(cache: DatabaseCache, mi
         assert codec.locate("三芳町竹間沢123-4").is_exact
 
 
+def test_area_located_unchecked_on_a_refreshed_database_must_be_reopened(
+    cache: DatabaseCache, mirror: Path
+) -> None:
+    with AddressCodec(cache.open_database(), cache) as codec:
+        assert codec.locate("三芳町", is_boundary_checked=False).is_exact
+        other_process(cache, mirror).refresh()
+        with pytest.raises(DatabaseReplacedError, match="open it again"):
+            _ = codec.locate("三芳町", is_boundary_checked=False)
+    assert cache.describe().boundary_municipality_codes == ()
+
+
 def test_codec_on_a_cleared_database_does_not_rebuild_it(
     cache: DatabaseCache, mirror: Path
 ) -> None:
