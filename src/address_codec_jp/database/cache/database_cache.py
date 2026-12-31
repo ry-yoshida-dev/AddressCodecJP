@@ -305,7 +305,7 @@ class DatabaseCache:
             If the file is not a database of this version of the library.
         """
         path = self.ensure()
-        signature = DatabaseFileSignature.of(path)
+        signature = DatabaseFileSignature.from_path(path)
         if signature is None:
             raise FileNotFoundError(f"Address database not found: {path}.")
         database = AddressDatabase.open_read_only(

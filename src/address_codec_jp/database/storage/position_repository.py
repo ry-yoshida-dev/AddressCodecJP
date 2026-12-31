@@ -539,7 +539,7 @@ class PositionRepository:
     def _to_lot(self, lot_system: object, numbers: tuple[object, ...]) -> LotNumber:
         if not all(isinstance(number, int) for number in numbers):
             raise RuntimeError(f"Malformed lot numbers: {numbers!r}.")
-        return LotNumber.of(
+        return LotNumber.from_numbers(
             [number for number in numbers if isinstance(number, int) and number],
             LotSystemColumn.decode(lot_system),
         )

@@ -179,7 +179,7 @@ class AddressCode:
         return cls(
             lg_code=matched.group("lg_code"),
             machiaza_id=matched.group("machiaza_id"),
-            lot=LotNumber.of(numbers, system),
+            lot=LotNumber.from_numbers(numbers, system),
         )
 
     @property

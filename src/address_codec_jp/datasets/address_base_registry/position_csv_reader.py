@@ -129,7 +129,7 @@ class AbrPositionCsvReader:
             machiaza_id=values["machiaza_id"].zfill(7),
             lot_system=lot_system,
             lot_id=lot_id,
-            lot=LotNumber.of(parsed_numbers, lot_system),
+            lot=LotNumber.from_numbers(parsed_numbers, lot_system),
         )
 
     def _to_lot_position(

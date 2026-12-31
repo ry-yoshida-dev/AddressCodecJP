@@ -39,7 +39,7 @@ class ImportLedger:
         FileNotFoundError
             If the database does not exist.
         """
-        signature = DatabaseFileSignature.of(database_path)
+        signature = DatabaseFileSignature.from_path(database_path)
         if self._is_read and signature == self._signature:
             return
         if (

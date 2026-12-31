@@ -320,7 +320,7 @@ class AreaImporter:
         numbers = [int(number) for number in match_result.groups() if number is not None]
         if 0 in numbers:
             return None
-        return LotNumber.of(numbers, LotSystem.LAND_PARCEL)
+        return LotNumber.from_numbers(numbers, LotSystem.LAND_PARCEL)
 
     def _digest(self, path: Path) -> str:
         digest = hashlib.sha256()
