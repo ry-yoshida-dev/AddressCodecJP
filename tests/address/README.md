@@ -9,4 +9,5 @@ Tests of the address code values. Fixtures come from
 
 | Component | Responsibility |
 | --- | --- |
+| [test_values.py](test_values.py) | Validation of addresses, towns, municipalities, and lot numbers, and the ward codes of designated cities |
 | [test_code.py](test_code.py) | Code parsing, validation, levels, lineage, containment, and prefecture codes |

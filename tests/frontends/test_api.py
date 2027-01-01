@@ -15,6 +15,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx2 import Response
 from pydantic import ValidationError
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
+from starlette.types import Receive, Scope, Send
 
 from address_codec_jp import (
     AbrDataset,
@@ -36,6 +39,7 @@ from address_codec_jp.frontends.api import (
     DatasetCoverage,
     ServiceSettings,
 )
+from address_codec_jp.frontends.api.request_size_limiter import RequestSizeLimiter
 from address_codec_jp.results import AddressLocation
 from tests.fixture_paths import FIXTURE_DIRECTORY
 
@@ -781,3 +785,32 @@ def test_max_input_length_is_read_from_the_environment() -> None:
     assert settings.max_input_length == 200
     with pytest.raises(ValueError, match="max_input_length must be positive"):
         _ = ServiceSettings(publisher=PUBLISHER, max_input_length=0)
+
+
+@pytest.mark.parametrize("is_length_declared", [True, False])
+@pytest.mark.parametrize(("size", "status"), [(10, 200), (11, 413)])
+def test_request_bodies_are_accepted_up_to_the_limit(
+    size: int, status: int, *, is_length_declared: bool
+) -> None:
+    async def echo(scope: Scope, receive: Receive, send: Send) -> None:
+        request = Request(scope, receive)
+        await PlainTextResponse(await request.body())(scope, receive, send)
+
+    client = TestClient(RequestSizeLimiter(echo, max_bytes=10))
+    body = b"x" * size
+    # A body sent in chunks has no declared length.
+    content = body if is_length_declared else iter([body[:4], body[4:]])
+    response = client.post("/", content=content)
+    assert response.status_code == status
+    if status == 200:
+        assert response.content == body
+
+
+def test_request_limit_and_thread_count_must_be_positive(tmp_path: Path) -> None:
+    async def unused(_scope: Scope, _receive: Receive, _send: Send) -> None:
+        pass
+
+    with pytest.raises(ValueError, match="max_bytes"):
+        _ = RequestSizeLimiter(unused, max_bytes=0)
+    with pytest.raises(ValueError, match="thread_count"):
+        _ = CodecPool(tmp_path, thread_count=0)
