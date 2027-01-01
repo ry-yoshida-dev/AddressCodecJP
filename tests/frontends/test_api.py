@@ -332,6 +332,14 @@ def test_batch_reports_each_input(client: TestClient) -> None:
     assert [result.get("status") for result in results] == [None, 409, 503]
 
 
+def test_batch_verifies_lots_on_request(client: TestClient) -> None:
+    body: dict[str, object] = {"operation": "encode", "inputs": ["千代田区丸の内1-999"]}
+    for options, status in (({}, None), ({"verify_lot": True}, 404)):
+        response = client.post("/v1/batch", json=body | options)
+        (result,) = read_list(body_of(response)["results"])
+        assert read_object(result).get("status") == status
+
+
 def test_batch_takes_nested_format_options(client: TestClient) -> None:
     response = client.post(
         "/v1/batch",

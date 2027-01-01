@@ -156,6 +156,18 @@ def test_registry_map_reader_projects_public_coordinates_only() -> None:
     assert RegistryMapReader().read(LOCAL_REGISTRY_MAP) == []
 
 
+def test_registry_map_reader_follows_curves_drawn_backward() -> None:
+    parcel = RegistryMapReader().read(REGISTRY_MAP)[0]
+    ring = parcel.shape.polygons[0].exterior
+    # The third side of the 20 m square is stored from its end to its start.
+    assert len(ring) == 5
+    assert ring[0] == ring[-1]
+    (west, south), (east, _), (_, north) = ring[:3]
+    corners = ((west, south), (east, south), (east, north), (west, north))
+    for position, corner in zip(ring, corners, strict=False):
+        assert position == pytest.approx(corner, abs=1e-5)
+
+
 def test_registry_map_reader_reads_nested_archives(tmp_path: Path) -> None:
     inner = tmp_path / "11324-0302-1.zip"
     with zipfile.ZipFile(inner, "w") as archive:
