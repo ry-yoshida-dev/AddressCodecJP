@@ -1,6 +1,7 @@
 import sqlite3
 from collections import defaultdict
 from collections.abc import Collection, Iterable
+from dataclasses import replace
 from itertools import batched
 from typing import ClassVar
 
@@ -653,12 +654,54 @@ class TownRepository:
             Towns sharing the oaza part of the town identifier, ordered by town
             identifier.
         """
+        rows = self._query_oaza_members(oaza.lg_code, oaza.machiaza_id)
+        return [self._to_town(row, oaza.municipality) for row in rows]
+
+    def infer_oaza(self, lg_code: str, machiaza_id: str) -> Town | None:
+        """
+        Describe an oaza that is not registered from the koaza registered under it.
+
+        The registry lists thousands of oaza only by their koaza, while giving the point
+        of the oaza alone.
+
+        Parameters
+        ----------
+        lg_code : str
+            Six-digit local government code.
+        machiaza_id : str
+            Town identifier of the oaza, whose chome part is ``000``.
+
+        Returns
+        -------
+        Town | None
+            Oaza-level town with ``is_registered`` set to ``False`` and the postal codes
+            and numbering systems of its koaza, or ``None`` when no koaza with an oaza
+            name is registered under it.
+        """
+        members = self._to_towns(self._query_oaza_members(lg_code, machiaza_id))
+        if not members or not members[0].oaza_name:
+            return None
+        return replace(
+            members[0],
+            machiaza_id=machiaza_id,
+            chome_name="",
+            chome_number=None,
+            koaza_name="",
+            chome_kana="",
+            koaza_kana="",
+            lot_systems=frozenset(system for town in members for system in town.lot_systems),
+            postal_codes=tuple(sorted({code for town in members for code in town.postal_codes})),
+            is_registered=False,
+            is_street_direction=False,
+        )
+
+    def _query_oaza_members(self, lg_code: str, machiaza_id: str) -> list[tuple[object, ...]]:
         rows: list[tuple[object, ...]] = self._connection.execute(
             f"{self._TOWN_SELECT} WHERE t.lg_code = ? AND t.machiaza_id > ? "
             + "AND t.machiaza_id <= ? ORDER BY t.machiaza_id",
-            (oaza.lg_code, oaza.machiaza_id, oaza.machiaza_id[:4] + "999"),
+            (lg_code, machiaza_id, machiaza_id[:4] + "999"),
         ).fetchall()
-        return [self._to_town(row, oaza.municipality) for row in rows]
+        return rows
 
     def _to_towns(self, rows: list[tuple[object, ...]]) -> list[Town]:
         municipalities: dict[str, Municipality] = {}

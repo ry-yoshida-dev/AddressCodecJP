@@ -41,8 +41,8 @@ class Town:
         registry gives them only for some towns.
     is_registered : bool
         ``False`` for an oaza-level town that this library added because the registry
-        lists the oaza only by chome. Such a town cannot carry lot numbers, because lot
-        numbers of that oaza belong to one of its chome.
+        lists the oaza only by chome or koaza. Such a town cannot carry lot numbers,
+        because lot numbers of that oaza belong to one of its chome or koaza.
     is_street_direction : bool
         Whether the koaza is a street direction of Kyoto (通り名) such as
         ``烏丸通塩小路下る``, given by ``koaza_aka_code`` ``2`` of the registry. Such a

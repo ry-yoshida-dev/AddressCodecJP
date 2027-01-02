@@ -4,6 +4,7 @@ from address_codec_jp.address import (
     AddressLevel,
     DesignatedCity,
     Municipality,
+    Town,
 )
 from address_codec_jp.database.storage.town_repository import TownRepository
 from address_codec_jp.errors import AddressNotFoundError
@@ -26,6 +27,9 @@ class AddressResolver:
         """
         Look up the registered areas of an address code.
 
+        An oaza registered only by its koaza is described from them, as it is the area an
+        address of theirs is located at.
+
         Parameters
         ----------
         code : AddressCode
@@ -44,7 +48,7 @@ class AddressResolver:
             If the area of the code is not registered.
         """
         if code.machiaza_id is not None:
-            return Address.for_town(self._towns.get_town(code.lg_code, code.machiaza_id), code.lot)
+            return Address.for_town(self._get_town(code, code.machiaza_id), code.lot)
         if code.level is AddressLevel.PREFECTURE:
             return Address(prefecture=self._towns.get_prefecture(code.prefecture_code))
         if DesignatedCity.is_code(code.lg_code):
@@ -100,6 +104,13 @@ class AddressResolver:
             Address(prefecture=child.prefecture, municipality=child)
             for child in sorted(children.values(), key=lambda child: child.lg_code)
         ]
+
+    def _get_town(self, code: AddressCode, machiaza_id: str) -> Town:
+        if code.is_oaza and self._towns.find_town(code.lg_code, machiaza_id) is None:
+            oaza = self._towns.infer_oaza(code.lg_code, machiaza_id)
+            if oaza is not None:
+                return oaza
+        return self._towns.get_town(code.lg_code, machiaza_id)
 
     def _get_designated_city(self, lg_code: str) -> Municipality:
         wards = self._towns.list_wards(lg_code)

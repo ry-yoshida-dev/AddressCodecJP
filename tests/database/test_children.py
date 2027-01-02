@@ -37,6 +37,23 @@ def test_children_without_a_registered_oaza_are_listed_under_the_municipality(
     assert [str(child.code) for child in codec.list_children("155861")] == ["155861-0000162"]
 
 
+def test_oaza_registered_only_by_its_koaza_is_described_from_them(codec: AddressCodec) -> None:
+    town = codec.resolve("014052-0001000").town
+
+    assert town is not None
+    assert (town.oaza_name, town.koaza_name, town.is_registered) == ("大字赤石村", "", False)
+    assert codec.decode("014052-0001000").endswith("大字赤石村")
+    assert [str(child.code) for child in codec.list_children("014052-0001000")] == [
+        "014052-0001001",
+        "014052-0001002",
+    ]
+
+
+def test_koaza_without_an_oaza_name_are_under_no_oaza(codec: AddressCodec) -> None:
+    with pytest.raises(AddressNotFoundError, match="155861-0000000"):
+        _ = codec.resolve("155861-0000000")
+
+
 @pytest.mark.parametrize(
     "code", ["130001", "131016", "131067", "131016-0011000", "172049", "260002", "261009"]
 )

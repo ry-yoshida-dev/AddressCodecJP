@@ -335,6 +335,9 @@ class AddressCodec:
         """
         Look up the registered areas of an address code.
 
+        An oaza registered only by its chome or koaza, at which ``locate`` may place an
+        address of theirs, is described from them with ``is_registered`` ``False``.
+
         Returns
         -------
         Address

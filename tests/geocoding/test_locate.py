@@ -372,6 +372,17 @@ def test_point_is_returned_unchecked_when_boundaries_cannot_be_added(
     assert location.boundary_check is BoundaryCheck.UNCHECKED
 
 
+def test_area_located_at_an_oaza_registered_only_by_its_koaza_is_named(
+    located_codec: AddressCodec,
+) -> None:
+    location = located_codec.locate_code("014052-0001001")
+
+    assert str(location.located_code) == "014052-0001000"
+    assert located_codec.decode("014052-0001001") == (
+        f"{located_codec.decode(location.located_code)}字山の上"
+    )
+
+
 @pytest.mark.usefixtures("located_codec")
 def test_boundaries_are_not_added_for_a_point_asked_for_unchecked(
     importer: RegistryImporter,
