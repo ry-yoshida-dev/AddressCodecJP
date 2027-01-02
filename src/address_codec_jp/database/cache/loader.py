@@ -308,7 +308,7 @@ class CacheLoader:
     def _check_opened_file(self, opened_file: DatabaseFileSignature | None) -> None:
         if opened_file is None:
             return
-        current = DatabaseFileSignature.of(self._directory.database_path)
+        current = DatabaseFileSignature.from_path(self._directory.database_path)
         if current is None or not opened_file.is_same_file(current):
             raise DatabaseReplacedError(
                 f"The address database {self._directory.database_path} was replaced or "

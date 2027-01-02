@@ -204,3 +204,29 @@ def test_local_files_are_read_without_waiting(
 def test_negative_request_interval_is_rejected() -> None:
     with pytest.raises(ValueError, match="request_interval_seconds"):
         _ = FileFetcher(request_interval_seconds=-1.0)
+
+
+def test_fetcher_rejects_malformed_intervals() -> None:
+    for timeout in (0.0, -1.0, float("nan")):
+        with pytest.raises(ValueError, match="timeout_seconds"):
+            _ = FileFetcher(timeout_seconds=timeout)
+    with pytest.raises(ValueError, match="request_interval_seconds"):
+        _ = FileFetcher(request_interval_seconds=-0.1)
+    _ = FileFetcher(request_interval_seconds=0.0)
+
+
+def test_only_a_missing_file_may_be_absent(tmp_path: Path) -> None:
+    fetcher = FileFetcher()
+    destination = tmp_path / "data" / "file"
+    missing = (tmp_path / "missing").as_uri()
+    assert fetcher.fetch_if_present(missing, destination) is None
+    assert list(destination.parent.iterdir()) == []
+    with pytest.raises(RegistryDownloadError, match="Could not download"):
+        _ = fetcher.fetch(missing, destination)
+    with pytest.raises(RegistryDownloadError, match="Could not download"):
+        _ = fetcher.read(missing)
+    source = tmp_path / "source"
+    _ = source.write_bytes(b"content")
+    assert fetcher.read(source.as_uri()) == b"content"
+    assert fetcher.fetch_if_present(source.as_uri(), destination) == destination
+    assert destination.read_bytes() == b"content"

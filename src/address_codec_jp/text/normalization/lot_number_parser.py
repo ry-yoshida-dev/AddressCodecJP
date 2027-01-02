@@ -67,7 +67,7 @@ class LotNumberParser:
         ]
         notation = self._notation(matched)
         return LotParseResult(
-            lot=LotNumber.of(numbers, notation or LotSystem.RESIDENCE_INDICATION),
+            lot=LotNumber.from_numbers(numbers, notation or LotSystem.RESIDENCE_INDICATION),
             notation=notation,
             remainder=normalized_text[matched.end() :].lstrip("-"),
         )

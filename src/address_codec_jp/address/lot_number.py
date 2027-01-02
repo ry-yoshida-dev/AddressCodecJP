@@ -56,7 +56,7 @@ class LotNumber:
             raise ValueError("A numbering system is given exactly when lot numbers are.")
 
     @classmethod
-    def of(cls, numbers: list[int], system: LotSystem) -> Self:
+    def from_numbers(cls, numbers: list[int], system: LotSystem) -> Self:
         """
         Build lot numbers from a list of numbers.
 
@@ -150,4 +150,4 @@ class LotNumber:
         numbers = self.numbers[: max(count, 0)]
         if self.system is None:
             return self
-        return type(self).of(numbers, self.system)
+        return type(self).from_numbers(numbers, self.system)

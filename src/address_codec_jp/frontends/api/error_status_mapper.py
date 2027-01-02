@@ -13,7 +13,7 @@ from address_codec_jp.frontends.api.request_too_large_error import RequestTooLar
 class ErrorStatusMapper:
     """Mapping from the errors of a query to HTTP status codes."""
 
-    def of(self, error: Exception) -> HTTPStatus:
+    def get_status(self, error: Exception) -> HTTPStatus:
         """
         Choose the status of an error.
 

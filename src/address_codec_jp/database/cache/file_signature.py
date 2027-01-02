@@ -27,7 +27,7 @@ class DatabaseFileSignature:
     size_bytes: int
 
     @classmethod
-    def of(cls, path: Path) -> Self | None:
+    def from_path(cls, path: Path) -> Self | None:
         """
         Read the signature of a file.
 

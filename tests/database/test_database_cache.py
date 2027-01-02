@@ -52,6 +52,13 @@ TOWN_LEVEL_DATASETS: set[AbrDataset] = {
 }
 TOKYO_STATION: GeoCoordinate = GeoCoordinate.from_degrees(35.6812, 139.7671)
 
+# No boundaries are served, so that no test depends on the public sites.
+MISSING_URL: str = (FIXTURE_DIRECTORY / "missing").as_uri()
+
+
+def offline_boundaries() -> BoundaryDownloader:
+    return BoundaryDownloader(MISSING_URL, MISSING_URL)
+
 
 @pytest.fixture
 def mirror(tmp_path: Path) -> Path:
@@ -83,7 +90,7 @@ def mirror(tmp_path: Path) -> Path:
 def cache(mirror: Path, tmp_path: Path) -> DatabaseCache:
     """Provide a cache in a temporary directory that downloads from ``mirror``."""
     return DatabaseCache(
-        tmp_path / "cache", RegistryDownloader(mirror.as_uri()), BoundaryDownloader()
+        tmp_path / "cache", RegistryDownloader(mirror.as_uri()), offline_boundaries()
     )
 
 
@@ -134,6 +141,7 @@ def test_open_and_cli_default_to_the_cached_database(
     _ = cache.ensure()
     monkeypatch.setenv(DatabaseCache.DIRECTORY_VARIABLE, str(cache.path.parent))
     monkeypatch.setenv(DatabaseCache.BASE_URL_VARIABLE, mirror.as_uri())
+    monkeypatch.setenv(DatabaseCache.CENSUS_URL_VARIABLE, MISSING_URL)
     with AddressCodec.open() as codec:
         assert str(codec.encode("千代田区丸の内1-2-3")) == "131016-0011001-2-3"
         assert codec.locate("千代田区丸の内1-2-3").level is AddressLevel.RESIDENCE
@@ -186,7 +194,7 @@ def test_added_lots_are_not_downloaded_again(cache: DatabaseCache, mirror: Path)
         archive.unlink()
     cache.ensure_lots(["131016"])
     DatabaseCache(
-        cache.path.parent, RegistryDownloader(mirror.as_uri()), BoundaryDownloader()
+        cache.path.parent, RegistryDownloader(mirror.as_uri()), offline_boundaries()
     ).ensure_lots(["131016"])
     assert len(imported_names(cache)) == count
 
@@ -284,7 +292,7 @@ def test_refresh_shows_its_steps_on_a_display(mirror: Path, tmp_path: Path) -> N
         cache = DatabaseCache(
             tmp_path / "cache",
             RegistryDownloader(mirror.as_uri()),
-            BoundaryDownloader(),
+            offline_boundaries(),
             progress=progress,
         )
         cache.ensure_lots(["113247"])
@@ -331,7 +339,7 @@ def offline(cache: DatabaseCache, mirror: Path) -> DatabaseCache:
     return DatabaseCache(
         cache.path.parent,
         RegistryDownloader(mirror.as_uri()),
-        BoundaryDownloader(),
+        offline_boundaries(),
         is_download_allowed=False,
     )
 
@@ -366,7 +374,7 @@ def test_expired_cache_is_refreshed_on_first_use(cache: DatabaseCache, mirror: P
     aging = DatabaseCache(
         cache.path.parent,
         RegistryDownloader(mirror.as_uri()),
-        BoundaryDownloader(),
+        offline_boundaries(),
         max_age=timedelta(milliseconds=1),
     )
     with AddressCodec.open(cache=aging):
@@ -387,7 +395,7 @@ def test_open_rejects_a_path_and_a_cache(cache: DatabaseCache) -> None:
 def test_caches_of_one_directory_add_files_once(cache: DatabaseCache, mirror: Path) -> None:
     _ = cache.ensure()
     caches = [
-        DatabaseCache(cache.path.parent, RegistryDownloader(mirror.as_uri()), BoundaryDownloader())
+        DatabaseCache(cache.path.parent, RegistryDownloader(mirror.as_uri()), offline_boundaries())
         for _ in range(4)
     ]
     with ThreadPoolExecutor(max_workers=4) as executor:
@@ -433,7 +441,7 @@ def test_failed_refresh_of_an_expired_cache_keeps_it_in_use(
     aging = DatabaseCache(
         cache.path.parent,
         RegistryDownloader(mirror.as_uri()),
-        BoundaryDownloader(),
+        offline_boundaries(),
         max_age=timedelta(milliseconds=1),
     )
     with (
@@ -456,7 +464,7 @@ def aging(cache: DatabaseCache, mirror: Path) -> DatabaseCache:
     return DatabaseCache(
         cache.path.parent,
         RegistryDownloader(mirror.as_uri()),
-        BoundaryDownloader(),
+        offline_boundaries(),
         max_age=timedelta(milliseconds=1),
     )
 
@@ -501,7 +509,7 @@ def test_expired_cache_with_a_failing_build_stays_in_use(
 
 def other_process(cache: DatabaseCache, mirror: Path) -> DatabaseCache:
     return DatabaseCache(
-        cache.path.parent, RegistryDownloader(mirror.as_uri()), BoundaryDownloader()
+        cache.path.parent, RegistryDownloader(mirror.as_uri()), offline_boundaries()
     )
 
 

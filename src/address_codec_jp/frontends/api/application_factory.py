@@ -134,7 +134,7 @@ class ApplicationFactory:
         return application
 
     def _respond_error(self, request: Request, error: Exception) -> JSONResponse:
-        status = self._error_status_mapper.of(error)
+        status = self._error_status_mapper.get_status(error)
         if status is HTTPStatus.INTERNAL_SERVER_ERROR:
             _LOGGER.error("Request to %s failed.", request.url.path, exc_info=error)
             return self._respond_internal_error(request, error)

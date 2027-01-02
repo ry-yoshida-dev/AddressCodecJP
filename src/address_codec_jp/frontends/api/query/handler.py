@@ -159,7 +159,7 @@ class QueryHandler:
                 results.append(
                     {
                         "input": input_text,
-                        "status": int(self._error_status_mapper.of(error)),
+                        "status": int(self._error_status_mapper.get_status(error)),
                         **self._error_serializer.serialize(error),
                     }
                 )

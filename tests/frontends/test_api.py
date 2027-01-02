@@ -15,6 +15,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx2 import Response
 from pydantic import ValidationError
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
+from starlette.types import Receive, Scope, Send
 
 from address_codec_jp import (
     AbrDataset,
@@ -36,6 +39,7 @@ from address_codec_jp.frontends.api import (
     DatasetCoverage,
     ServiceSettings,
 )
+from address_codec_jp.frontends.api.request_size_limiter import RequestSizeLimiter
 from address_codec_jp.results import AddressLocation
 from tests.fixture_paths import FIXTURE_DIRECTORY
 
@@ -326,6 +330,14 @@ def test_batch_reports_each_input(client: TestClient) -> None:
     results = [read_object(result) for result in read_list(body_of(response)["results"])]
     assert results[0]["located_code"] == "131016-0011001-2-3"
     assert [result.get("status") for result in results] == [None, 409, 503]
+
+
+def test_batch_verifies_lots_on_request(client: TestClient) -> None:
+    body: dict[str, object] = {"operation": "encode", "inputs": ["千代田区丸の内1-999"]}
+    for options, status in (({}, None), ({"verify_lot": True}, 404)):
+        response = client.post("/v1/batch", json=body | options)
+        (result,) = read_list(body_of(response)["results"])
+        assert read_object(result).get("status") == status
 
 
 def test_batch_takes_nested_format_options(client: TestClient) -> None:
@@ -781,3 +793,32 @@ def test_max_input_length_is_read_from_the_environment() -> None:
     assert settings.max_input_length == 200
     with pytest.raises(ValueError, match="max_input_length must be positive"):
         _ = ServiceSettings(publisher=PUBLISHER, max_input_length=0)
+
+
+@pytest.mark.parametrize("is_length_declared", [True, False])
+@pytest.mark.parametrize(("size", "status"), [(10, 200), (11, 413)])
+def test_request_bodies_are_accepted_up_to_the_limit(
+    size: int, status: int, *, is_length_declared: bool
+) -> None:
+    async def echo(scope: Scope, receive: Receive, send: Send) -> None:
+        request = Request(scope, receive)
+        await PlainTextResponse(await request.body())(scope, receive, send)
+
+    client = TestClient(RequestSizeLimiter(echo, max_bytes=10))
+    body = b"x" * size
+    # A body sent in chunks has no declared length.
+    content = body if is_length_declared else iter([body[:4], body[4:]])
+    response = client.post("/", content=content)
+    assert response.status_code == status
+    if status == 200:
+        assert response.content == body
+
+
+def test_request_limit_and_thread_count_must_be_positive(tmp_path: Path) -> None:
+    async def unused(_scope: Scope, _receive: Receive, _send: Send) -> None:
+        pass
+
+    with pytest.raises(ValueError, match="max_bytes"):
+        _ = RequestSizeLimiter(unused, max_bytes=0)
+    with pytest.raises(ValueError, match="thread_count"):
+        _ = CodecPool(tmp_path, thread_count=0)

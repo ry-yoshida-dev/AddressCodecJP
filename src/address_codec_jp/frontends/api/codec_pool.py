@@ -160,7 +160,7 @@ class CodecPool:
             raise
 
     def _read_signature(self) -> DatabaseFileSignature:
-        signature = DatabaseFileSignature.of(self._cache.path)
+        signature = DatabaseFileSignature.from_path(self._cache.path)
         if signature is None:
             raise DatasetNotImportedError(
                 "The address database is not prepared on this server; run "
